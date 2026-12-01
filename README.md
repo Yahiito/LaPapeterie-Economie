@@ -84,6 +84,8 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 | `/solde` | Affiche le solde du compte et l'argent liquide porté. |
 | `/virement <joueur> <montant>` | Virement vers un joueur connecté (ex : `/virement Steve 25.50`). |
 
+> **Avec MinePhone installé**, `/solde` et `/virement` sont désactivées : les joueurs gèrent leur argent depuis le téléphone. Les commandes administrateur ci-dessous restent disponibles.
+
 ### Administrateurs (permission 2)
 
 | Commande | Effet |

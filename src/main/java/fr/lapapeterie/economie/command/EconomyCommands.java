@@ -19,6 +19,7 @@ import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
 
 import java.text.SimpleDateFormat;
 import java.util.Collection;
@@ -36,13 +37,20 @@ public final class EconomyCommands {
 
     private enum AdminOp { ADD, REMOVE, SET }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("solde").executes(EconomyCommands::balance));
+    /** Avec MinePhone, les joueurs passent par le téléphone : les commandes joueurs sont désactivées. */
+    public static boolean playerCommandsEnabled() {
+        return !ModList.get().isLoaded("minephone");
+    }
 
-        dispatcher.register(Commands.literal("virement")
-                .then(Commands.argument("joueur", EntityArgument.player())
-                        .then(Commands.argument("montant", DoubleArgumentType.doubleArg(0.01))
-                                .executes(EconomyCommands::transfer))));
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        if (playerCommandsEnabled()) {
+            dispatcher.register(Commands.literal("solde").executes(EconomyCommands::balance));
+
+            dispatcher.register(Commands.literal("virement")
+                    .then(Commands.argument("joueur", EntityArgument.player())
+                            .then(Commands.argument("montant", DoubleArgumentType.doubleArg(0.01))
+                                    .executes(EconomyCommands::transfer))));
+        }
 
         dispatcher.register(Commands.literal("eco")
                 .requires(source -> source.hasPermission(2))
