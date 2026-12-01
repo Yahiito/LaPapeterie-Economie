@@ -45,16 +45,18 @@
 - Le solde peut devenir négatif uniquement pour les dettes forcées (amendes) : on ne peut jamais dépenser plus que ce qu'on a.
 
 ### Carte bancaire
-- Carte **nominative** : elle ne fonctionne que pour son titulaire. Une carte volée est refusée.
+- **Code secret à 4 chiffres** choisi par le joueur quand il commande sa carte (stocké uniquement sous forme d'empreinte SHA-256, jamais en clair).
+- **Le code est demandé à chaque paiement par carte** (distributeur, station-service, préfecture, amendes...). Comme une vraie carte, elle fonctionne pour quiconque la possède **et** connaît le code : le compte débité est toujours celui du titulaire.
+- **3 codes faux = carte bloquée** : il faut en commander une nouvelle.
 - **Opposition** : commander une nouvelle carte au distributeur désactive immédiatement toutes les anciennes.
-- Elle suffit d'être dans l'inventaire pour payer (distributeur, station-service, préfecture...).
 
 ### Distributeur automatique de billets (DAB)
 Un bloc orientable avec un écran dédié :
+- **Commande de carte** avec choix et confirmation du code secret (frais configurables).
+- **Saisie du code** (masqué) avant d'accéder au compte.
 - **Retrait** avec boutons rapides (10, 20, 50, 100, 200 €) ou montant libre. Comme un vrai DAB, il ne délivre que des **billets** (multiples de 5 €), réglable dans la config.
 - **Dépôt** de tout l'argent liquide porté en un clic.
 - Affichage du titulaire, du numéro de carte masqué, du solde, du liquide porté et des **dernières opérations**.
-- Commande d'une carte / mise en opposition (frais configurables).
 - Plafond de retrait par opération configurable.
 
 ### Administration
@@ -69,8 +71,8 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 ## 🎮 Prise en main
 
 1. Un admin pose un **Distributeur automatique de billets** (onglet créatif).
-2. Le joueur fait clic droit sur le distributeur et **commande sa carte bancaire** (payée avec son solde de départ).
-3. Il peut alors **retirer** des billets, **déposer** son liquide et suivre ses opérations.
+2. Le joueur fait clic droit sur le distributeur, **choisit son code secret** et **commande sa carte bancaire** (payée avec son solde de départ).
+3. Il tape son code, puis peut **retirer** des billets, **déposer** son liquide et suivre ses opérations.
 4. Il paie ensuite en carte ou en espèces partout où un mod de la suite le propose (ex. les stations-service de *La Papeterie - Véhicules*).
 
 ## 💬 Commandes
@@ -91,7 +93,7 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 | `/eco definir <joueurs> <montant>` | Fixe le solde exact. |
 | `/eco voir <joueur>` | Solde et 10 dernières opérations. |
 | `/eco classement` | Les 10 comptes les plus riches. |
-| `/eco carte <joueur>` | Donne une nouvelle carte (les anciennes passent en opposition). |
+| `/eco carte <joueur> <code>` | Donne une nouvelle carte avec ce code à 4 chiffres (les anciennes passent en opposition). |
 | `/eco liquide <joueur> <montant>` | Donne de l'argent liquide (pièces et billets). |
 
 `<joueurs>` accepte un pseudo (même hors ligne s'il est déjà venu sur le serveur) ou un sélecteur (`@a`, `@p`...). Les montants s'écrivent avec un point décimal : `12.50`.
@@ -122,13 +124,14 @@ EconomyAPI.forceWithdraw(uuid, 13500, "Amende");        // peut rendre le solde 
 EconomyAPI.transfer(from, to, 2000, "Loyer");
 
 // Paiements d'un joueur
-EconomyAPI.PaymentResult r = EconomyAPI.payByCard(serverPlayer, 4999, "Courses");
+EconomyAPI.PaymentResult r = EconomyAPI.payByCard(serverPlayer, 4999, "Courses", code); // OK, NO_CARD, WRONG_PIN, CARD_BLOCKED, INSUFFICIENT_FUNDS
+String texte = EconomyAPI.describe(r, serverPlayer);   // message prêt à afficher
 EconomyAPI.PaymentResult r2 = EconomyAPI.payInCash(serverPlayer, 250); // monnaie rendue
 
 // Liquide et affichage
 long liquide = CashHelper.countCash(player);
 CashHelper.giveCash(player, 12345, false);
-String texte = MoneyFormat.format(123456);              // "1 234,56 €"
+String euros = MoneyFormat.format(123456);              // "1 234,56 €"
 ```
 
 Pour compiler un autre mod contre celui-ci : lancer `./gradlew publishToMavenLocal` ici, puis dans l'autre projet :

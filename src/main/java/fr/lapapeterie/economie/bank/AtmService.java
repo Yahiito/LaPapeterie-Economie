@@ -30,7 +30,7 @@ public final class AtmService {
 
     public static void open(ServerPlayer player, BlockPos pos) {
         EconomyAPI.ensureAccount(player.getUUID(), player.getGameProfile().getName());
-        sendState(player, pos, "", false);
+        sendState(player, pos, false, "", false);
     }
 
     public static void handle(ServerPlayer player, AtmActionPacket packet) {
@@ -42,61 +42,79 @@ public final class AtmService {
         String name = player.getGameProfile().getName();
         EconomyAPI.ensureAccount(player.getUUID(), name);
 
-        switch (packet.action) {
-            case GET_CARD -> {
-                long price = MoneyFormat.toCents(EconomyConfig.CARD_PRICE.get());
-                if (!EconomyAPI.withdraw(player.getUUID(), price, "Frais de carte bancaire")) {
-                    sendState(player, pos, "Solde insuffisant pour commander une carte.", true);
-                    return;
-                }
-                ItemStack card = EconomyAPI.issueCard(player);
-                if (!player.getInventory().add(card)) {
-                    player.drop(card, false);
-                }
-                LaPapeterieEconomie.LOGGER.info("[Banque] Nouvelle carte émise pour {}", name);
-                sendState(player, pos, "Voici votre nouvelle carte. Les anciennes cartes sont en opposition.", false);
+        if (packet.action == AtmActionPacket.Action.ORDER_CARD) {
+            if (!EconomyAPI.isPinFormatValid(packet.pin)) {
+                sendState(player, pos, false, "Le code doit comporter exactement 4 chiffres.", true);
+                return;
             }
+            long price = MoneyFormat.toCents(EconomyConfig.CARD_PRICE.get());
+            if (!EconomyAPI.withdraw(player.getUUID(), price, "Frais de carte bancaire")) {
+                sendState(player, pos, false, "Solde insuffisant pour commander une carte.", true);
+                return;
+            }
+            ItemStack card = EconomyAPI.issueCard(player, packet.pin);
+            if (!player.getInventory().add(card)) {
+                player.drop(card, false);
+            }
+            LaPapeterieEconomie.LOGGER.info("[Banque] Nouvelle carte émise pour {}", name);
+            sendState(player, pos, false, "Voici votre carte. Gardez votre code secret ! Les anciennes cartes sont en opposition.", false);
+            return;
+        }
+
+        // Toutes les autres opérations exigent une carte et son code.
+        EconomyAPI.CardInfo card = EconomyAPI.findCard(player);
+        if (card == null) {
+            sendState(player, pos, false, "Insérez une carte bancaire.", true);
+            return;
+        }
+        EconomyAPI.PaymentResult pinResult = EconomyAPI.checkPin(card, packet.pin);
+        if (pinResult != EconomyAPI.PaymentResult.OK) {
+            if (pinResult == EconomyAPI.PaymentResult.CARD_BLOCKED) {
+                LaPapeterieEconomie.LOGGER.info("[Banque] Carte de {} bloquée au DAB (utilisée par {})", card.ownerName(), name);
+            }
+            sendState(player, pos, false, EconomyAPI.describe(pinResult, player), true);
+            return;
+        }
+
+        switch (packet.action) {
+            case UNLOCK -> sendState(player, pos, true, "Code correct.", false);
             case WITHDRAW -> {
-                if (!EconomyAPI.hasValidCard(player)) {
-                    sendState(player, pos, "Carte absente ou refusée.", true);
-                    return;
-                }
                 long cents = packet.cents;
                 long max = MoneyFormat.toCents(EconomyConfig.MAX_WITHDRAW.get());
                 boolean billsOnly = EconomyConfig.ATM_BILLS_ONLY.get();
                 if (cents <= 0) {
-                    sendState(player, pos, "Montant invalide.", true);
+                    sendState(player, pos, true, "Montant invalide.", true);
                     return;
                 }
                 if (billsOnly && cents % 500 != 0) {
-                    sendState(player, pos, "Le distributeur ne délivre que des billets (multiples de 5 €).", true);
+                    sendState(player, pos, true, "Le distributeur ne délivre que des billets (multiples de 5 €).", true);
                     return;
                 }
                 if (cents > max) {
-                    sendState(player, pos, "Plafond de retrait : " + MoneyFormat.format(max) + ".", true);
+                    sendState(player, pos, true, "Plafond de retrait : " + MoneyFormat.format(max) + ".", true);
                     return;
                 }
-                if (!EconomyAPI.withdraw(player.getUUID(), cents, "Retrait DAB")) {
-                    sendState(player, pos, "Solde insuffisant.", true);
+                String label = card.owner().equals(player.getUUID()) ? "Retrait DAB" : "Retrait DAB (par " + name + ")";
+                if (!EconomyAPI.withdraw(card.owner(), cents, label)) {
+                    sendState(player, pos, true, "Solde insuffisant.", true);
                     return;
                 }
                 CashHelper.giveCash(player, cents, true);
                 playSound(player, pos);
-                sendState(player, pos, "Retrait de " + MoneyFormat.format(cents) + " effectué. N'oubliez pas vos billets !", false);
+                sendState(player, pos, true, "Retrait de " + MoneyFormat.format(cents) + " effectué. N'oubliez pas vos billets !", false);
             }
             case DEPOSIT_ALL -> {
-                if (!EconomyAPI.hasValidCard(player)) {
-                    sendState(player, pos, "Carte absente ou refusée.", true);
-                    return;
-                }
                 long cents = CashHelper.removeAllCash(player);
                 if (cents <= 0) {
-                    sendState(player, pos, "Vous n'avez pas d'argent liquide sur vous.", true);
+                    sendState(player, pos, true, "Vous n'avez pas d'argent liquide sur vous.", true);
                     return;
                 }
-                EconomyAPI.deposit(player.getUUID(), cents, "Dépôt DAB");
+                String label = card.owner().equals(player.getUUID()) ? "Dépôt DAB" : "Dépôt DAB (par " + name + ")";
+                EconomyAPI.deposit(card.owner(), cents, label);
                 playSound(player, pos);
-                sendState(player, pos, "Dépôt de " + MoneyFormat.format(cents) + " effectué.", false);
+                sendState(player, pos, true, "Dépôt de " + MoneyFormat.format(cents) + " effectué.", false);
+            }
+            default -> {
             }
         }
     }
@@ -105,24 +123,34 @@ public final class AtmService {
         player.level().playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 0.8F, 1.2F);
     }
 
-    public static void sendState(ServerPlayer player, BlockPos pos, String message, boolean error) {
-        BankData.Account account = EconomyAPI.ensureAccount(player.getUUID(), player.getGameProfile().getName());
-        ItemStack card = EconomyAPI.findValidCard(player);
-        SimpleDateFormat format = new SimpleDateFormat("dd/MM HH:mm");
+    /**
+     * @param unlocked le code vient d'être validé : on peut afficher le solde et l'historique du compte de la carte.
+     */
+    public static void sendState(ServerPlayer player, BlockPos pos, boolean unlocked, String message, boolean error) {
+        EconomyAPI.CardInfo card = EconomyAPI.findCard(player);
+        boolean show = unlocked && card != null && !card.blocked();
         List<String> history = new ArrayList<>();
-        for (BankData.Transaction transaction : account.getHistory()) {
-            if (history.size() >= HISTORY_LINES) {
-                break;
+        long balance = 0;
+        if (show) {
+            SimpleDateFormat format = new SimpleDateFormat("dd/MM HH:mm");
+            for (BankData.Transaction transaction : EconomyAPI.getHistory(card.owner())) {
+                if (history.size() >= HISTORY_LINES) {
+                    break;
+                }
+                String amount = (transaction.delta() > 0 ? "+" : "") + MoneyFormat.format(transaction.delta());
+                history.add(format.format(new Date(transaction.time())) + "  " + amount + "  " + transaction.label());
             }
-            String amount = (transaction.delta() > 0 ? "+" : "") + MoneyFormat.format(transaction.delta());
-            history.add(format.format(new Date(transaction.time())) + "  " + amount + "  " + transaction.label());
+            balance = EconomyAPI.getBalance(card.owner());
         }
         ModNetwork.sendTo(player, new AtmStatePacket(
                 pos,
-                !card.isEmpty(),
-                player.getGameProfile().getName(),
-                card.isEmpty() ? "" : BankCardItem.mask(BankCardItem.getNumber(card)),
-                account.getBalance(),
+                card != null,
+                card != null && card.blocked(),
+                show,
+                card == null ? 0 : EconomyAPI.pinAttemptsLeft(card.owner()),
+                card == null ? player.getGameProfile().getName() : card.ownerName(),
+                card == null ? "" : BankCardItem.mask(BankCardItem.getNumber(card.stack())),
+                balance,
                 CashHelper.countCash(player),
                 MoneyFormat.toCents(EconomyConfig.CARD_PRICE.get()),
                 EconomyConfig.ATM_BILLS_ONLY.get(),

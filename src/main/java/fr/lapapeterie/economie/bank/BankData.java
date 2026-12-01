@@ -58,6 +58,11 @@ public class BankData extends SavedData {
             if (account.cardNumber != null) {
                 accountTag.putString("Carte", account.cardNumber);
             }
+            if (account.pinHash != null) {
+                accountTag.putString("CodeHash", account.pinHash);
+            }
+            accountTag.putInt("EssaisCode", account.pinAttempts);
+            accountTag.putBoolean("CarteBloquee", account.cardBlocked);
             ListTag history = new ListTag();
             for (Transaction transaction : account.history) {
                 CompoundTag t = new CompoundTag();
@@ -82,6 +87,9 @@ public class BankData extends SavedData {
                     accountTag.getString("Nom"),
                     accountTag.getLong("Solde"),
                     accountTag.contains("Carte") ? accountTag.getString("Carte") : null);
+            account.pinHash = accountTag.contains("CodeHash") ? accountTag.getString("CodeHash") : null;
+            account.pinAttempts = accountTag.getInt("EssaisCode");
+            account.cardBlocked = accountTag.getBoolean("CarteBloquee");
             ListTag history = accountTag.getList("Historique", Tag.TAG_COMPOUND);
             for (int j = 0; j < history.size(); j++) {
                 CompoundTag t = history.getCompound(j);
@@ -97,6 +105,10 @@ public class BankData extends SavedData {
         String name;
         long balance;
         String cardNumber;
+        /** Empreinte SHA-256 du code de la carte (jamais le code en clair). */
+        String pinHash;
+        int pinAttempts;
+        boolean cardBlocked;
         final LinkedList<Transaction> history = new LinkedList<>();
 
         Account(String name, long balance, String cardNumber) {
@@ -115,6 +127,10 @@ public class BankData extends SavedData {
 
         public String getCardNumber() {
             return cardNumber;
+        }
+
+        public boolean isCardBlocked() {
+            return cardBlocked;
         }
 
         /** Opérations les plus récentes en premier. */

@@ -3,6 +3,7 @@ package fr.lapapeterie.economie.command;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.lapapeterie.economie.LaPapeterieEconomie;
@@ -63,7 +64,8 @@ public final class EconomyCommands {
                 .then(Commands.literal("classement").executes(EconomyCommands::top))
                 .then(Commands.literal("carte")
                         .then(Commands.argument("joueur", EntityArgument.player())
-                                .executes(EconomyCommands::giveCard)))
+                                .then(Commands.argument("code", StringArgumentType.word())
+                                        .executes(EconomyCommands::giveCard))))
                 .then(Commands.literal("liquide")
                         .then(Commands.argument("joueur", EntityArgument.player())
                                 .then(Commands.argument("montant", DoubleArgumentType.doubleArg(0.01))
@@ -180,7 +182,12 @@ public final class EconomyCommands {
 
     private static int giveCard(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, "joueur");
-        ItemStack card = EconomyAPI.issueCard(player);
+        String code = StringArgumentType.getString(ctx, "code");
+        if (!EconomyAPI.isPinFormatValid(code)) {
+            ctx.getSource().sendFailure(Component.literal("Le code doit comporter exactement 4 chiffres."));
+            return 0;
+        }
+        ItemStack card = EconomyAPI.issueCard(player, code);
         if (!player.getInventory().add(card)) {
             player.drop(card, false);
         }

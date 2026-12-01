@@ -10,8 +10,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.Nullable;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +38,8 @@ public final class EconomyAPI {
     public enum PaymentResult {
         OK,
         NO_CARD,
+        WRONG_PIN,
+        CARD_BLOCKED,
         INSUFFICIENT_FUNDS
     }
 
@@ -170,61 +177,162 @@ public final class EconomyAPI {
         return sb.toString();
     }
 
+    /** Nombre de codes faux avant blocage de la carte. */
+    public static final int MAX_PIN_ATTEMPTS = 3;
+
+    /** Un code de carte valide : exactement 4 chiffres. */
+    public static boolean isPinFormatValid(String pin) {
+        return pin != null && pin.matches("\\d{4}");
+    }
+
+    private static String hashPin(String cardNumber, String pin) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(("lapapeterie:" + cardNumber + ":" + pin).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /**
-     * Émet une nouvelle carte pour le joueur. L'ancienne carte (s'il y en avait une)
-     * est mise en opposition et ne fonctionnera plus.
+     * Émet une nouvelle carte pour le joueur, protégée par le code choisi.
+     * L'ancienne carte (s'il y en avait une) est mise en opposition et ne fonctionnera plus.
      */
-    public static ItemStack issueCard(ServerPlayer player) {
+    public static ItemStack issueCard(ServerPlayer player, String pin) {
+        if (!isPinFormatValid(pin)) {
+            throw new IllegalArgumentException("Le code doit faire 4 chiffres");
+        }
         BankData data = data();
         BankData.Account account = ensureAccount(player.getUUID(), player.getGameProfile().getName());
         account.cardNumber = newCardNumber();
+        account.pinHash = hashPin(account.cardNumber, pin);
+        account.pinAttempts = 0;
+        account.cardBlocked = false;
         data.setDirty();
         return BankCardItem.create(player.getUUID(), player.getGameProfile().getName(), account.cardNumber);
     }
 
-    /** Vrai si la carte appartient au joueur et n'est pas en opposition. */
-    public static boolean isCardValid(ItemStack stack, UUID player) {
+    /** Carte trouvée dans un inventaire : l'objet et le titulaire du compte débité. */
+    public record CardInfo(ItemStack stack, UUID owner, String ownerName, boolean blocked) {}
+
+    /**
+     * Carte encore active (pas en opposition), quel que soit le joueur qui la porte :
+     * comme une vraie carte, elle fonctionne pour quiconque connaît le code.
+     */
+    @Nullable
+    public static CardInfo cardInfo(ItemStack stack) {
         if (!(stack.getItem() instanceof BankCardItem)) {
-            return false;
+            return null;
         }
         UUID owner = BankCardItem.getOwner(stack);
         String number = BankCardItem.getNumber(stack);
-        if (owner == null || !owner.equals(player) || number == null) {
-            return false;
+        if (owner == null || number == null) {
+            return null;
         }
-        BankData.Account account = data().get(player);
-        return account != null && number.equals(account.cardNumber);
+        BankData.Account account = data().get(owner);
+        if (account == null || !number.equals(account.cardNumber)) {
+            return null;
+        }
+        return new CardInfo(stack, owner, getName(owner), account.cardBlocked);
     }
 
-    /** Cherche dans l'inventaire une carte valide appartenant au joueur. */
-    public static ItemStack findValidCard(ServerPlayer player) {
+    /**
+     * Carte utilisable portée par le joueur : en priorité la sienne, sinon la première carte active trouvée.
+     */
+    @Nullable
+    public static CardInfo findCard(ServerPlayer player) {
+        CardInfo fallback = null;
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (isCardValid(stack, player.getUUID())) {
-                return stack;
+            CardInfo info = cardInfo(inventory.getItem(i));
+            if (info != null) {
+                if (info.owner().equals(player.getUUID())) {
+                    return info;
+                }
+                if (fallback == null) {
+                    fallback = info;
+                }
             }
         }
-        return ItemStack.EMPTY;
+        return fallback;
     }
 
+    /** Vrai si le joueur porte une carte active et non bloquée. */
     public static boolean hasValidCard(ServerPlayer player) {
-        return !findValidCard(player).isEmpty();
+        CardInfo info = findCard(player);
+        return info != null && !info.blocked();
+    }
+
+    /**
+     * Vérifie le code d'une carte. Après {@link #MAX_PIN_ATTEMPTS} codes faux, la carte est bloquée.
+     * @return OK, WRONG_PIN ou CARD_BLOCKED.
+     */
+    public static PaymentResult checkPin(CardInfo card, String pin) {
+        BankData data = data();
+        BankData.Account account = data.get(card.owner());
+        if (account == null || account.cardBlocked) {
+            return PaymentResult.CARD_BLOCKED;
+        }
+        if (account.pinHash != null && isPinFormatValid(pin)
+                && account.pinHash.equals(hashPin(account.cardNumber, pin))) {
+            if (account.pinAttempts != 0) {
+                account.pinAttempts = 0;
+                data.setDirty();
+            }
+            return PaymentResult.OK;
+        }
+        account.pinAttempts++;
+        if (account.pinAttempts >= MAX_PIN_ATTEMPTS) {
+            account.cardBlocked = true;
+            account.record(0, "Carte bloquée (3 codes faux)");
+        }
+        data.setDirty();
+        return account.cardBlocked ? PaymentResult.CARD_BLOCKED : PaymentResult.WRONG_PIN;
+    }
+
+    /** Essais de code restants avant blocage. */
+    public static int pinAttemptsLeft(UUID owner) {
+        BankData.Account account = data().get(owner);
+        return account == null ? 0 : Math.max(0, MAX_PIN_ATTEMPTS - account.pinAttempts);
     }
 
     // -------------------------------------------------------------- Paiements
 
-    /** Paiement par carte bancaire (le joueur doit avoir sa carte sur lui). */
-    public static PaymentResult payByCard(ServerPlayer player, long cents, String label) {
-        if (!hasValidCard(player)) {
+    /**
+     * Paiement par carte bancaire avec code. Le compte débité est celui du titulaire de la carte.
+     */
+    public static PaymentResult payByCard(ServerPlayer player, long cents, String label, String pin) {
+        CardInfo card = findCard(player);
+        if (card == null) {
             return PaymentResult.NO_CARD;
         }
-        return withdraw(player.getUUID(), cents, label) ? PaymentResult.OK : PaymentResult.INSUFFICIENT_FUNDS;
+        PaymentResult pinResult = checkPin(card, pin);
+        if (pinResult != PaymentResult.OK) {
+            return pinResult;
+        }
+        String fullLabel = card.owner().equals(player.getUUID()) ? label : label + " (par " + player.getGameProfile().getName() + ")";
+        return withdraw(card.owner(), cents, fullLabel) ? PaymentResult.OK : PaymentResult.INSUFFICIENT_FUNDS;
     }
 
     /** Paiement en liquide, la monnaie est rendue automatiquement. */
     public static PaymentResult payInCash(ServerPlayer player, long cents) {
         return CashHelper.takeCash(player, cents) ? PaymentResult.OK : PaymentResult.INSUFFICIENT_FUNDS;
+    }
+
+    /** Message lisible pour un échec de paiement. */
+    public static String describe(PaymentResult result, @Nullable ServerPlayer player) {
+        return switch (result) {
+            case OK -> "Paiement accepté.";
+            case NO_CARD -> "Aucune carte bancaire valide sur vous.";
+            case WRONG_PIN -> {
+                CardInfo card = player == null ? null : findCard(player);
+                int left = card == null ? 0 : pinAttemptsLeft(card.owner());
+                yield "Code faux. Encore " + left + " essai" + (left > 1 ? "s" : "") + " avant blocage.";
+            }
+            case CARD_BLOCKED -> "Carte bloquée : commandez une nouvelle carte au distributeur.";
+            case INSUFFICIENT_FUNDS -> "Paiement refusé : solde insuffisant.";
+        };
     }
 
     public static String format(long cents) {
