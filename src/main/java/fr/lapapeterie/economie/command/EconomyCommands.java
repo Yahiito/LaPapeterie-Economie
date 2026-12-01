@@ -86,7 +86,7 @@ public final class EconomyCommands {
 
     private static int balance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        EconomyAPI.ensureAccount(player.getUUID(), player.getGameProfile().getName());
+        EconomyAPI.ensureAccount(player.getUUID(), fr.lapapeterie.economie.util.RpNames.of(player));
         long balance = EconomyAPI.getBalance(player.getUUID());
         long cash = CashHelper.countCash(player);
         ctx.getSource().sendSuccess(() -> Component.literal("Compte en banque : ").withStyle(ChatFormatting.GRAY)
@@ -104,15 +104,15 @@ public final class EconomyCommands {
             ctx.getSource().sendFailure(Component.literal("Vous ne pouvez pas vous faire un virement à vous-même."));
             return 0;
         }
-        EconomyAPI.ensureAccount(to.getUUID(), to.getGameProfile().getName());
+        EconomyAPI.ensureAccount(to.getUUID(), fr.lapapeterie.economie.util.RpNames.of(to));
         if (!EconomyAPI.transfer(from.getUUID(), to.getUUID(), cents, "Virement")) {
             ctx.getSource().sendFailure(Component.literal("Solde insuffisant pour ce virement."));
             return 0;
         }
         ctx.getSource().sendSuccess(() -> Component.literal("Virement de ").withStyle(ChatFormatting.GREEN)
-                .append(money(cents)).append(" envoyé à " + to.getGameProfile().getName() + "."), false);
+                .append(money(cents)).append(" envoyé à " + fr.lapapeterie.economie.util.RpNames.of(to) + "."), false);
         to.sendSystemMessage(Component.literal("Vous avez reçu un virement de ").withStyle(ChatFormatting.GREEN)
-                .append(money(cents)).append(" de la part de " + from.getGameProfile().getName() + "."));
+                .append(money(cents)).append(" de la part de " + fr.lapapeterie.economie.util.RpNames.of(from) + "."));
         return 1;
     }
 
@@ -200,7 +200,7 @@ public final class EconomyCommands {
             player.drop(card, false);
         }
         ctx.getSource().sendSuccess(() -> Component.literal("Nouvelle carte bancaire remise à "
-                + player.getGameProfile().getName() + " (les anciennes sont en opposition)."), true);
+                + fr.lapapeterie.economie.util.RpNames.of(player) + " (les anciennes sont en opposition)."), true);
         return 1;
     }
 
@@ -209,9 +209,9 @@ public final class EconomyCommands {
         long cents = MoneyFormat.toCents(DoubleArgumentType.getDouble(ctx, "montant"));
         CashHelper.giveCash(player, cents, false);
         LaPapeterieEconomie.LOGGER.info("[Banque] {} a donné {} en liquide à {}",
-                ctx.getSource().getTextName(), MoneyFormat.format(cents), player.getGameProfile().getName());
+                ctx.getSource().getTextName(), MoneyFormat.format(cents), fr.lapapeterie.economie.util.RpNames.of(player));
         ctx.getSource().sendSuccess(() -> Component.literal(MoneyFormat.format(cents) + " en liquide donnés à "
-                + player.getGameProfile().getName() + "."), true);
+                + fr.lapapeterie.economie.util.RpNames.of(player) + "."), true);
         return 1;
     }
 }

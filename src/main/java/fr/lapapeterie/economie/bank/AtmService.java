@@ -29,7 +29,7 @@ public final class AtmService {
     private AtmService() {}
 
     public static void open(ServerPlayer player, BlockPos pos) {
-        EconomyAPI.ensureAccount(player.getUUID(), player.getGameProfile().getName());
+        EconomyAPI.ensureAccount(player.getUUID(), fr.lapapeterie.economie.util.RpNames.of(player));
         sendState(player, pos, false, "", false);
     }
 
@@ -39,7 +39,7 @@ public final class AtmService {
                 || !(player.level().getBlockState(pos).getBlock() instanceof AtmBlock)) {
             return;
         }
-        String name = player.getGameProfile().getName();
+        String name = fr.lapapeterie.economie.util.RpNames.of(player);
         EconomyAPI.ensureAccount(player.getUUID(), name);
 
         if (packet.action == AtmActionPacket.Action.ORDER_CARD) {
@@ -148,7 +148,7 @@ public final class AtmService {
                 card != null && card.blocked(),
                 show,
                 card == null ? 0 : EconomyAPI.pinAttemptsLeft(card.owner()),
-                card == null ? player.getGameProfile().getName() : card.ownerName(),
+                card == null ? fr.lapapeterie.economie.util.RpNames.of(player) : card.ownerName(),
                 card == null ? "" : BankCardItem.mask(BankCardItem.getNumber(card.stack())),
                 balance,
                 CashHelper.countCash(player),

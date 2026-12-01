@@ -204,13 +204,13 @@ public final class EconomyAPI {
             throw new IllegalArgumentException("Le code doit faire 4 chiffres");
         }
         BankData data = data();
-        BankData.Account account = ensureAccount(player.getUUID(), player.getGameProfile().getName());
+        BankData.Account account = ensureAccount(player.getUUID(), fr.lapapeterie.economie.util.RpNames.of(player));
         account.cardNumber = newCardNumber();
         account.pinHash = hashPin(account.cardNumber, pin);
         account.pinAttempts = 0;
         account.cardBlocked = false;
         data.setDirty();
-        return BankCardItem.create(player.getUUID(), player.getGameProfile().getName(), account.cardNumber);
+        return BankCardItem.create(player.getUUID(), fr.lapapeterie.economie.util.RpNames.of(player), account.cardNumber);
     }
 
     /** Carte trouvée dans un inventaire : l'objet et le titulaire du compte débité. */
@@ -311,7 +311,7 @@ public final class EconomyAPI {
         if (pinResult != PaymentResult.OK) {
             return pinResult;
         }
-        String fullLabel = card.owner().equals(player.getUUID()) ? label : label + " (par " + player.getGameProfile().getName() + ")";
+        String fullLabel = card.owner().equals(player.getUUID()) ? label : label + " (par " + fr.lapapeterie.economie.util.RpNames.of(player) + ")";
         return withdraw(card.owner(), cents, fullLabel) ? PaymentResult.OK : PaymentResult.INSUFFICIENT_FUNDS;
     }
 

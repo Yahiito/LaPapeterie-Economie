@@ -21,7 +21,7 @@ public final class ServerEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             // Ouvre le compte au premier passage et met à jour le pseudo.
-            EconomyAPI.ensureAccount(player.getUUID(), player.getGameProfile().getName());
+            EconomyAPI.ensureAccount(player.getUUID(), fr.lapapeterie.economie.util.RpNames.of(player));
         }
     }
 }
