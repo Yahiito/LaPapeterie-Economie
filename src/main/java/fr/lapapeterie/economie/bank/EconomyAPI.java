@@ -57,6 +57,18 @@ public final class EconomyAPI {
         return data().get(player) != null;
     }
 
+    /**
+     * Ouvre un compte avec un solde initial choisi (ex. 0 pour une entreprise), ou met à jour le nom s'il existe.
+     */
+    public static BankData.Account openAccount(UUID id, String name, long initialCents) {
+        BankData data = data();
+        BankData.Account account = data.get(id);
+        if (account == null) {
+            return data.create(id, name, initialCents);
+        }
+        return ensureAccount(id, name);
+    }
+
     /** Renvoie le compte du joueur, en l'ouvrant (avec le solde de départ) s'il n'existe pas. */
     public static BankData.Account ensureAccount(UUID player, String name) {
         BankData data = data();

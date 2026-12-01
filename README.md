@@ -121,6 +121,7 @@ Toute la logique est exposée via `fr.lapapeterie.economie.bank.EconomyAPI` (cô
 // Solde et opérations
 long solde = EconomyAPI.getBalance(uuid);
 EconomyAPI.deposit(uuid, 1500, "Salaire");             // +15,00 €
+EconomyAPI.openAccount(entrepriseId, "Entreprise X", 0);     // compte ouvert sans solde de départ (entreprises)
 boolean ok = EconomyAPI.withdraw(uuid, 990, "Achat");   // -9,90 € si le solde suffit
 EconomyAPI.forceWithdraw(uuid, 13500, "Amende");        // peut rendre le solde négatif
 EconomyAPI.transfer(from, to, 2000, "Loyer");
