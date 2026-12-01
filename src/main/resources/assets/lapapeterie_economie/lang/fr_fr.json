@@ -1,0 +1,20 @@
+{
+  "itemGroup.lapapeterie_economie": "La Papeterie - Économie",
+  "item.lapapeterie_economie.piece_1_centime": "Pièce de 1 centime",
+  "item.lapapeterie_economie.piece_2_centimes": "Pièce de 2 centimes",
+  "item.lapapeterie_economie.piece_5_centimes": "Pièce de 5 centimes",
+  "item.lapapeterie_economie.piece_10_centimes": "Pièce de 10 centimes",
+  "item.lapapeterie_economie.piece_20_centimes": "Pièce de 20 centimes",
+  "item.lapapeterie_economie.piece_50_centimes": "Pièce de 50 centimes",
+  "item.lapapeterie_economie.piece_1_euro": "Pièce de 1 €",
+  "item.lapapeterie_economie.piece_2_euros": "Pièce de 2 €",
+  "item.lapapeterie_economie.billet_5_euros": "Billet de 5 €",
+  "item.lapapeterie_economie.billet_10_euros": "Billet de 10 €",
+  "item.lapapeterie_economie.billet_20_euros": "Billet de 20 €",
+  "item.lapapeterie_economie.billet_50_euros": "Billet de 50 €",
+  "item.lapapeterie_economie.billet_100_euros": "Billet de 100 €",
+  "item.lapapeterie_economie.billet_200_euros": "Billet de 200 €",
+  "item.lapapeterie_economie.billet_500_euros": "Billet de 500 €",
+  "item.lapapeterie_economie.carte_bancaire": "Carte bancaire",
+  "block.lapapeterie_economie.distributeur": "Distributeur automatique de billets"
+}

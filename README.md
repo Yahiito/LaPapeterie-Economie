@@ -1,0 +1,158 @@
+<div align="center">
+
+# 💶 La Papeterie - Économie
+
+**Un vrai système bancaire en euros pour Minecraft : pièces, billets, cartes bancaires, distributeurs et gestion admin.**
+
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A)
+![Forge](https://img.shields.io/badge/Forge-47.x-E04E14)
+![Java](https://img.shields.io/badge/Java-17-007396)
+![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1F3E8C)
+
+</div>
+
+---
+
+## Sommaire
+
+- [Fonctionnalités](#-fonctionnalités)
+- [Installation](#-installation)
+- [Prise en main](#-prise-en-main)
+- [Commandes](#-commandes)
+- [Configuration](#%EF%B8%8F-configuration)
+- [API pour les autres mods](#-api-pour-les-autres-mods)
+- [Compiler le mod](#-compiler-le-mod)
+- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
+
+## ✨ Fonctionnalités
+
+### L'euro, comme en France
+
+| Pièces | Billets |
+|---|---|
+| 1, 2, 5 centimes (cuivre) | 5 €, 10 €, 20 €, 50 € |
+| 10, 20, 50 centimes (or nordique) | 100 €, 200 €, 500 € |
+| 1 € et 2 € (bimétalliques) | |
+
+- Chaque pièce et billet affiche sa valeur (et la valeur de la pile) dans l'infobulle.
+- La **monnaie est rendue automatiquement** quand on paie en espèces, avec le moins de pièces et billets possible.
+- L'argent n'est **pas craftable** : il ne sort que des distributeurs, des paiements ou des administrateurs.
+
+### Comptes bancaires
+- Chaque joueur a un compte ouvert automatiquement à sa première connexion, avec un solde de départ configurable.
+- Montants gérés **au centime près** (aucune erreur d'arrondi).
+- **Historique** des 20 dernières opérations par compte (retraits, dépôts, virements, amendes, achats...).
+- Le solde peut devenir négatif uniquement pour les dettes forcées (amendes) : on ne peut jamais dépenser plus que ce qu'on a.
+
+### Carte bancaire
+- Carte **nominative** : elle ne fonctionne que pour son titulaire. Une carte volée est refusée.
+- **Opposition** : commander une nouvelle carte au distributeur désactive immédiatement toutes les anciennes.
+- Elle suffit d'être dans l'inventaire pour payer (distributeur, station-service, préfecture...).
+
+### Distributeur automatique de billets (DAB)
+Un bloc orientable avec un écran dédié :
+- **Retrait** avec boutons rapides (10, 20, 50, 100, 200 €) ou montant libre. Comme un vrai DAB, il ne délivre que des **billets** (multiples de 5 €), réglable dans la config.
+- **Dépôt** de tout l'argent liquide porté en un clic.
+- Affichage du titulaire, du numéro de carte masqué, du solde, du liquide porté et des **dernières opérations**.
+- Commande d'une carte / mise en opposition (frais configurables).
+- Plafond de retrait par opération configurable.
+
+### Administration
+Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'importe quel joueur, même hors ligne, consulter son compte et son historique, voir le classement des fortunes, et donner des cartes ou du liquide. Toutes les opérations d'admin sont journalisées dans les logs du serveur.
+
+## 📦 Installation
+
+1. Installer **Minecraft Forge 1.20.1** (47.x).
+2. Placer `lapapeterie_economie-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients**.
+3. Lancer le jeu. Les objets se trouvent dans l'onglet créatif **« La Papeterie - Économie »**.
+
+## 🎮 Prise en main
+
+1. Un admin pose un **Distributeur automatique de billets** (onglet créatif).
+2. Le joueur fait clic droit sur le distributeur et **commande sa carte bancaire** (payée avec son solde de départ).
+3. Il peut alors **retirer** des billets, **déposer** son liquide et suivre ses opérations.
+4. Il paie ensuite en carte ou en espèces partout où un mod de la suite le propose (ex. les stations-service de *La Papeterie - Véhicules*).
+
+## 💬 Commandes
+
+### Joueurs
+
+| Commande | Effet |
+|---|---|
+| `/solde` | Affiche le solde du compte et l'argent liquide porté. |
+| `/virement <joueur> <montant>` | Virement vers un joueur connecté (ex : `/virement Steve 25.50`). |
+
+### Administrateurs (permission 2)
+
+| Commande | Effet |
+|---|---|
+| `/eco ajouter <joueurs> <montant>` | Crédite le compte d'un ou plusieurs joueurs. |
+| `/eco retirer <joueurs> <montant>` | Débite le compte (peut le rendre négatif). |
+| `/eco definir <joueurs> <montant>` | Fixe le solde exact. |
+| `/eco voir <joueur>` | Solde et 10 dernières opérations. |
+| `/eco classement` | Les 10 comptes les plus riches. |
+| `/eco carte <joueur>` | Donne une nouvelle carte (les anciennes passent en opposition). |
+| `/eco liquide <joueur> <montant>` | Donne de l'argent liquide (pièces et billets). |
+
+`<joueurs>` accepte un pseudo (même hors ligne s'il est déjà venu sur le serveur) ou un sélecteur (`@a`, `@p`...). Les montants s'écrivent avec un point décimal : `12.50`.
+
+## ⚙️ Configuration
+
+Fichier : `<monde>/serverconfig/lapapeterie_economie-server.toml`
+
+| Option | Défaut | Description |
+|---|---|---|
+| `banque.soldeDeDepart` | `500.0` | Solde offert à l'ouverture d'un compte (€). |
+| `banque.prixCarte` | `10.0` | Prix d'une carte bancaire ou d'un remplacement (€). |
+| `distributeur.retraitMaximum` | `1000.0` | Plafond par retrait (€). |
+| `distributeur.billetsUniquement` | `true` | Retraits uniquement en billets (multiples de 5 €). |
+
+Les comptes sont sauvegardés dans `<monde>/data/lapapeterie_banque.dat`.
+
+## 🧩 API pour les autres mods
+
+Toute la logique est exposée via `fr.lapapeterie.economie.bank.EconomyAPI` (côté serveur, montants en **centimes**) :
+
+```java
+// Solde et opérations
+long solde = EconomyAPI.getBalance(uuid);
+EconomyAPI.deposit(uuid, 1500, "Salaire");             // +15,00 €
+boolean ok = EconomyAPI.withdraw(uuid, 990, "Achat");   // -9,90 € si le solde suffit
+EconomyAPI.forceWithdraw(uuid, 13500, "Amende");        // peut rendre le solde négatif
+EconomyAPI.transfer(from, to, 2000, "Loyer");
+
+// Paiements d'un joueur
+EconomyAPI.PaymentResult r = EconomyAPI.payByCard(serverPlayer, 4999, "Courses");
+EconomyAPI.PaymentResult r2 = EconomyAPI.payInCash(serverPlayer, 250); // monnaie rendue
+
+// Liquide et affichage
+long liquide = CashHelper.countCash(player);
+CashHelper.giveCash(player, 12345, false);
+String texte = MoneyFormat.format(123456);              // "1 234,56 €"
+```
+
+Pour compiler un autre mod contre celui-ci : lancer `./gradlew publishToMavenLocal` ici, puis dans l'autre projet :
+
+```groovy
+repositories { mavenLocal() }
+dependencies { implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:1.0.0") }
+```
+
+## 🛠️ Compiler le mod
+
+Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
+
+```bash
+./gradlew build                 # → build/libs/lapapeterie_economie-1.0.0.jar
+./gradlew publishToMavenLocal   # nécessaire pour compiler « La Papeterie - Véhicules »
+./gradlew runClient             # lancer un client de test
+```
+
+## 🧾 Mods de la suite « La Papeterie »
+
+- **La Papeterie - Économie** (ce dépôt) : la monnaie et la banque.
+- [**La Papeterie - Véhicules**](https://github.com/Yahiito/LaPapeterie-Vehicules) : radars, cartes grises et stations-service pour Immersive Vehicles, qui utilisent cette économie.
+
+## 📄 Licence
+
+© Yahiito — Tous droits réservés.

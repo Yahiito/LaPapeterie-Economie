@@ -1,0 +1,80 @@
+package fr.lapapeterie.economie.network;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Serveur → client : état du distributeur (ouvre ou met à jour l'écran). */
+public class AtmStatePacket {
+    public final BlockPos pos;
+    public final boolean hasCard;
+    public final String holder;
+    public final String maskedCard;
+    public final long balance;
+    public final long cash;
+    public final long cardPrice;
+    public final boolean billsOnly;
+    public final List<String> history;
+    public final String message;
+    public final boolean error;
+
+    public AtmStatePacket(BlockPos pos, boolean hasCard, String holder, String maskedCard, long balance, long cash,
+                          long cardPrice, boolean billsOnly, List<String> history, String message, boolean error) {
+        this.pos = pos;
+        this.hasCard = hasCard;
+        this.holder = holder;
+        this.maskedCard = maskedCard;
+        this.balance = balance;
+        this.cash = cash;
+        this.cardPrice = cardPrice;
+        this.billsOnly = billsOnly;
+        this.history = history;
+        this.message = message;
+        this.error = error;
+    }
+
+    public AtmStatePacket(FriendlyByteBuf buf) {
+        this.pos = buf.readBlockPos();
+        this.hasCard = buf.readBoolean();
+        this.holder = buf.readUtf();
+        this.maskedCard = buf.readUtf();
+        this.balance = buf.readLong();
+        this.cash = buf.readLong();
+        this.cardPrice = buf.readLong();
+        this.billsOnly = buf.readBoolean();
+        int size = buf.readVarInt();
+        this.history = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            history.add(buf.readUtf());
+        }
+        this.message = buf.readUtf();
+        this.error = buf.readBoolean();
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeBlockPos(pos);
+        buf.writeBoolean(hasCard);
+        buf.writeUtf(holder);
+        buf.writeUtf(maskedCard);
+        buf.writeLong(balance);
+        buf.writeLong(cash);
+        buf.writeLong(cardPrice);
+        buf.writeBoolean(billsOnly);
+        buf.writeVarInt(history.size());
+        for (String line : history) {
+            buf.writeUtf(line);
+        }
+        buf.writeUtf(message);
+        buf.writeBoolean(error);
+    }
+
+    public void handle(Supplier<NetworkEvent.Context> context) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> fr.lapapeterie.economie.client.ClientPacketHandler.handleAtm(this));
+    }
+}

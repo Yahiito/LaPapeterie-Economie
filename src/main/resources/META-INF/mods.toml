@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/Yahiito/LaPapeterie-Economie/issues"
+
+[[mods]]
+modId="lapapeterie_economie"
+version="${mod_version}"
+displayName="La Papeterie - Économie"
+authors="Yahiito"
+description='''Euros (pièces et billets), comptes bancaires, cartes bancaires, distributeurs automatiques et gestion admin de l'argent.'''
+
+[[dependencies.lapapeterie_economie]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lapapeterie_economie]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
