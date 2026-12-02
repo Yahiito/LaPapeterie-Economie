@@ -125,6 +125,8 @@ EconomyAPI.openAccount(entrepriseId, "Entreprise X", 0);     // compte ouvert sa
 boolean ok = EconomyAPI.withdraw(uuid, 990, "Achat");   // -9,90 € si le solde suffit
 EconomyAPI.forceWithdraw(uuid, 13500, "Amende");        // peut rendre le solde négatif
 EconomyAPI.transfer(from, to, 2000, "Loyer");
+EconomyAPI.renameAccount(uuid, "Jean Dupont");          // changement de nom du personnage
+EconomyAPI.closeAccount(uuid);                          // identité révoquée : compte fermé
 
 // Paiements d'un joueur
 EconomyAPI.PaymentResult r = EconomyAPI.payByCard(serverPlayer, 4999, "Courses", code); // OK, NO_CARD, WRONG_PIN, CARD_BLOCKED, INSUFFICIENT_FUNDS

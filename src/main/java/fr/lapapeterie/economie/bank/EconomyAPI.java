@@ -83,6 +83,26 @@ public final class EconomyAPI {
         return account;
     }
 
+    /** Change l'intitulé d'un compte existant (ex. changement de nom du personnage). */
+    public static boolean renameAccount(UUID id, String name) {
+        BankData data = data();
+        BankData.Account account = data.get(id);
+        if (account == null || name == null || name.isBlank()) return false;
+        account.name = name.trim();
+        data.setDirty();
+        return true;
+    }
+
+    /**
+     * Ferme définitivement un compte : solde, historique et carte disparaissent (ex. identité révoquée).
+     * Un joueur retrouvera un compte neuf, avec le solde de départ, à sa prochaine connexion.
+     */
+    public static boolean closeAccount(UUID id) {
+        boolean ok = data().remove(id);
+        if (ok) LaPapeterieEconomie.LOGGER.info("[Banque] Compte {} fermé", id);
+        return ok;
+    }
+
     /** Pseudo connu pour ce compte (ou l'UUID si inconnu). */
     public static String getName(UUID player) {
         BankData.Account account = data().get(player);

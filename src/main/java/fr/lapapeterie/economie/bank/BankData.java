@@ -42,6 +42,13 @@ public class BankData extends SavedData {
         return account;
     }
 
+    /** Ferme définitivement un compte (solde et historique perdus). */
+    public boolean remove(UUID id) {
+        boolean had = accounts.remove(id) != null;
+        if (had) setDirty();
+        return had;
+    }
+
     public Map<UUID, Account> all() {
         return Collections.unmodifiableMap(accounts);
     }
