@@ -18,11 +18,11 @@
 - [Fonctionnalités](#-fonctionnalités)
 - [Installation](#-installation)
 - [Prise en main](#-prise-en-main)
-- [Commandes](#-commandes)
-- [Configuration](#%EF%B8%8F-configuration)
+- [Commandes et configuration](#-commandes-et-configuration)
 - [API pour les autres mods](#-api-pour-les-autres-mods)
-- [Compiler le mod](#-compiler-le-mod)
-- [Mods de la suite « La Papeterie »](#-mods-de-la-suite--la-papeterie-)
+- [Compiler depuis les sources](#-compiler-depuis-les-sources)
+- [La suite La Papeterie](#-la-suite-la-papeterie)
+- [Crédits et licence](#-crédits-et-licence)
 
 ## ✨ Fonctionnalités
 
@@ -87,9 +87,11 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 3. Il tape son code, puis peut **retirer** des billets, **déposer** son liquide et suivre ses opérations.
 4. Il paie ensuite en carte ou en espèces partout où un mod de la suite le propose (ex. les stations-service de *La Papeterie - Véhicules*).
 
-## 💬 Commandes
+## 💬 Commandes et configuration
 
-### Joueurs
+### Commandes
+
+#### Joueurs
 
 | Commande | Effet |
 |---|---|
@@ -98,7 +100,7 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 
 > **Avec MinePhone installé**, `/solde` et `/virement` sont désactivées : les joueurs gèrent leur argent depuis le téléphone. Les commandes administrateur ci-dessous restent disponibles.
 
-### Administrateurs (permission 2)
+#### Administrateurs (permission 2)
 
 | Commande | Effet |
 |---|---|
@@ -112,7 +114,7 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 
 `<joueurs>` accepte un pseudo (même hors ligne s'il est déjà venu sur le serveur) ou un sélecteur (`@a`, `@p`...). Les montants s'écrivent avec un point décimal : `12.50`.
 
-## ⚙️ Configuration
+### Configuration
 
 Fichier : `<monde>/serverconfig/lapapeterie_economie-server.toml`
 
@@ -158,7 +160,7 @@ repositories { mavenLocal() }
 dependencies { implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:1.0.0") }
 ```
 
-## 🛠️ Compiler le mod
+## 🛠️ Compiler depuis les sources
 
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
@@ -168,7 +170,7 @@ Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un J
 ./gradlew runClient             # lancer un client de test
 ```
 
-## 🧩 Mods de la suite « La Papeterie »
+## 🧩 La suite La Papeterie
 
 La Papeterie est une suite de mods développée par **Bready**, en collaboration avec **Yahiito**. Les projets restent indépendants : leurs dépendances sont indiquées dans chaque dépôt.
 
@@ -190,6 +192,8 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
-## 📄 Licence
+## 📄 Crédits et licence
+
+Mod développé par **Yahiito** pour la suite La Papeterie.
 
 © Yahiito — Tous droits réservés.
