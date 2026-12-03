@@ -24,6 +24,8 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.SHOP.get(), ShopRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.SHELF.get(), fr.lapapeterie.economie.client.render.ShelfRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.FRIDGE.get(), fr.lapapeterie.economie.client.render.FridgeRenderer::new);
         }
     }
 

@@ -142,7 +142,7 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 3; col++) {
                 float x1 = -0.12F + col * 0.085F;
-                float y1 = 0.16F - row * 0.04F;
+                float y1 = 0.185F - row * 0.038F;
                 int key = row == 3 ? (col == 0 ? 0xFFC0392B : col == 2 ? 0xFF27AE60 : 0xFFD0D0D0) : 0xFFD0D0D0;
                 RenderUtil.rect(pose, buffers, x1, y1, x1 + 0.07F, y1 + 0.03F, z, key, light);
             }
@@ -177,7 +177,7 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
         boolean blink = level.getGameTime() / 4 % 2 == 0;
         int color = alarm ? (blink ? 0xFFFF2020 : 0xFF600000) : 0xFF1F8A4C;
         for (float side : new float[]{-0.4375F, 0.4375F}) {
-            for (float z : new float[]{0.128F, -0.128F}) {
+            for (float z : new float[]{0.096F, -0.096F}) {
                 RenderUtil.rect(pose, buffers, side - 0.025F, 0.15F, side + 0.025F, 0.9F, z, color, BRIGHT);
             }
         }

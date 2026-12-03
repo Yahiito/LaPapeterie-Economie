@@ -59,12 +59,16 @@ Un bloc orientable avec un écran dédié :
 - Affichage du titulaire, du numéro de carte masqué, du solde, du liquide porté et des **dernières opérations**.
 - Plafond de retrait par opération configurable.
 
-### Magasins : caisse, TPE, monnayeur, portique antivol
+### Magasins : caisse, TPE, monnayeur, étagères, frigo, portique antivol
 - **Caisse enregistreuse** : celui qui la pose en est le gérant. Écran client à l'avant (bienvenue, total, « payé » ou « refusé ») et écran caissier à l'arrière (client, articles, total).
 - **Étiqueteuse antivol** : accroupi + clic sur la caisse pour la relier, accroupi + clic dans le vide pour régler le prix. Un clic sur un coffre étiquette tout son contenu ; un clic dans le vide étiquette l'objet tenu en main gauche. Avec un prix à 0 €, elle retire les étiquettes.
 - **Encaissement** : le caissier scanne le client le plus proche ou ajoute des montants à la main. Sans caissier, le client clique lui-même sur la caisse (libre-service).
 - **TPE** : paiement par carte avec le code. **Monnayeur** : paiement en espèces, la monnaie est rendue. Les deux se relient tout seuls à la caisse la plus proche (10 blocs) et affichent le montant en direct.
 - **Portique antivol** : on passe entre les deux poteaux. S'il reste un article étiqueté non payé, l'alarme sonne, les voyants clignotent en rouge et les employés sont prévenus.
+- **Étagères** : étagère en bois (2 niveaux), gondole de supermarché (3 niveaux), rayonnage mural (3 niveaux) et portant à vêtements (chaussures en bas, vêtements suspendus). Le gérant ou un employé remplit une case en cliquant avec les articles en main (jusqu'à 512). Le prix se règle avec l'étiqueteuse. Le rayon se remplit à l'écran selon le stock et se vide quand il en reste peu. Le prix est écrit sur la réglette, et une fiche (nom, prix, stock) s'affiche quand on vise la case. Le client prend 1 article par clic (8 accroupi), déjà étiqueté.
+- **Prix automatique** : la caisse retient le prix de chaque article. Un même article posé dans une autre case reçoit son prix tout seul.
+- **Frigo vitré** (2 blocs de haut) : 27 places et 4 clayettes visibles derrière la vitre. Les articles rangés sont étiquetés au prix connu ; le client ouvre le frigo et se sert.
+
 - **Réglages du gérant** : nom du magasin, employés, et compte qui encaisse (le sien ou celui d'une entreprise MineBusiness).
 
 ### Administration

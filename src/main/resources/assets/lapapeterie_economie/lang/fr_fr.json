@@ -21,5 +21,10 @@
   "block.lapapeterie_economie.tpe": "Terminal de paiement (TPE)",
   "block.lapapeterie_economie.monnayeur": "Monnayeur (paiement en espèces)",
   "block.lapapeterie_economie.portique_antivol": "Portique antivol",
+  "block.lapapeterie_economie.etagere": "Étagère de magasin",
+  "block.lapapeterie_economie.gondole": "Gondole de supermarché",
+  "block.lapapeterie_economie.rayonnage_mural": "Rayonnage mural",
+  "block.lapapeterie_economie.portant": "Portant à vêtements (dressing)",
+  "block.lapapeterie_economie.frigo": "Frigo vitré",
   "item.lapapeterie_economie.etiqueteuse": "Étiqueteuse antivol"
 }

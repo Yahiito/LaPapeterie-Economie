@@ -16,5 +16,14 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(ShopBlockEntity::new, ModBlocks.CAISSE.get(), ModBlocks.TPE.get(),
                     ModBlocks.MONNAYEUR.get(), ModBlocks.PORTIQUE.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<fr.lapapeterie.economie.shop.ShelfBlockEntity>> SHELF = BLOCK_ENTITIES.register("etagere",
+            () -> BlockEntityType.Builder.of(fr.lapapeterie.economie.shop.ShelfBlockEntity::new, ModBlocks.ETAGERE.get(),
+                    ModBlocks.GONDOLE.get(), ModBlocks.RAYONNAGE_MURAL.get(), ModBlocks.PORTANT.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<fr.lapapeterie.economie.shop.FridgeBlockEntity>> FRIDGE = BLOCK_ENTITIES.register("frigo",
+            () -> BlockEntityType.Builder.of(fr.lapapeterie.economie.shop.FridgeBlockEntity::new, ModBlocks.FRIGO.get()).build(null));
+
     private ModBlockEntities() {}
 }

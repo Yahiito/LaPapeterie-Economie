@@ -65,7 +65,7 @@ public final class ShopService {
     }
 
     @Nullable
-    private static ShopBlockEntity nearestCaisse(Level level, BlockPos center) {
+    public static ShopBlockEntity nearestCaisse(Level level, BlockPos center) {
         ShopBlockEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-LINK_RANGE, -4, -LINK_RANGE), center.offset(LINK_RANGE, 4, LINK_RANGE))) {

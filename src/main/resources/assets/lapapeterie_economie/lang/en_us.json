@@ -21,5 +21,10 @@
   "block.lapapeterie_economie.tpe": "Card Terminal",
   "block.lapapeterie_economie.monnayeur": "Cash Payment Machine",
   "block.lapapeterie_economie.portique_antivol": "Anti-theft Gate",
+  "block.lapapeterie_economie.etagere": "Shop Shelf",
+  "block.lapapeterie_economie.gondole": "Supermarket Gondola",
+  "block.lapapeterie_economie.rayonnage_mural": "Wall Shelving",
+  "block.lapapeterie_economie.portant": "Clothes Rack",
+  "block.lapapeterie_economie.frigo": "Glass Fridge",
   "item.lapapeterie_economie.etiqueteuse": "Anti-theft Labeler"
 }

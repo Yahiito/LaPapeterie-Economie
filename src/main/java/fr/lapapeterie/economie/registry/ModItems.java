@@ -34,6 +34,11 @@ public final class ModItems {
     public static final RegistryObject<Item> TPE = ITEMS.register("tpe", () -> new BlockItem(ModBlocks.TPE.get(), new Item.Properties()));
     public static final RegistryObject<Item> MONNAYEUR = ITEMS.register("monnayeur", () -> new BlockItem(ModBlocks.MONNAYEUR.get(), new Item.Properties()));
     public static final RegistryObject<Item> PORTIQUE = ITEMS.register("portique_antivol", () -> new BlockItem(ModBlocks.PORTIQUE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ETAGERE = ITEMS.register("etagere", () -> new BlockItem(ModBlocks.ETAGERE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> GONDOLE = ITEMS.register("gondole", () -> new BlockItem(ModBlocks.GONDOLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RAYONNAGE_MURAL = ITEMS.register("rayonnage_mural", () -> new BlockItem(ModBlocks.RAYONNAGE_MURAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PORTANT = ITEMS.register("portant", () -> new BlockItem(ModBlocks.PORTANT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FRIGO = ITEMS.register("frigo", () -> new BlockItem(ModBlocks.FRIGO.get(), new Item.Properties()));
     public static final RegistryObject<Item> ETIQUETEUSE = ITEMS.register("etiqueteuse",
             () -> new fr.lapapeterie.economie.item.EtiqueteuseItem(new Item.Properties().stacksTo(1)));
 

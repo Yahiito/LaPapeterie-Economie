@@ -35,6 +35,8 @@ public class ShopBlockEntity extends BlockEntity {
     @Nullable private UUID owner;
     private String ownerName = "";
     private final Map<UUID, String> staff = new LinkedHashMap<>();
+    /** Catalogue : prix connu de chaque article (id de l'objet), appliqué automatiquement en rayon. */
+    private final Map<String, Long> catalog = new java.util.HashMap<>();
     private String businessId = "";
     private String businessName = "";
     private String shopName = "";
@@ -63,6 +65,28 @@ public class ShopBlockEntity extends BlockEntity {
     @Nullable public UUID getOwner() { return owner; }
     public String getOwnerName() { return ownerName; }
     public Map<UUID, String> getStaff() { return staff; }
+    public Map<String, Long> getCatalog() { return catalog; }
+
+    public static String key(net.minecraft.world.item.ItemStack stack) {
+        return String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()));
+    }
+
+    /** Prix connu d'un article, 0 si inconnu. */
+    public long catalogPrice(net.minecraft.world.item.ItemStack stack) {
+        return catalog.getOrDefault(key(stack), 0L);
+    }
+
+    public void learnPrice(net.minecraft.world.item.ItemStack stack, long cents) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (cents > 0) {
+            catalog.put(key(stack), cents);
+        } else {
+            catalog.remove(key(stack));
+        }
+        setChanged();
+    }
     public String getBusinessId() { return businessId; }
     public String getBusinessName() { return businessName; }
     public String getShopName() { return shopName; }
@@ -177,6 +201,9 @@ public class ShopBlockEntity extends BlockEntity {
                 staffTag.add(s);
             });
             tag.put("staff", staffTag);
+            CompoundTag cat = new CompoundTag();
+            catalog.forEach(cat::putLong);
+            tag.put("catalog", cat);
         }
         ListTag cartTag = new ListTag();
         for (Line l : cart) {
@@ -214,6 +241,13 @@ public class ShopBlockEntity extends BlockEntity {
             for (Tag t : tag.getList("staff", Tag.TAG_COMPOUND)) {
                 CompoundTag s = (CompoundTag) t;
                 staff.put(s.getUUID("id"), s.getString("name"));
+            }
+        }
+        if (tag.contains("catalog")) {
+            catalog.clear();
+            CompoundTag cat = tag.getCompound("catalog");
+            for (String k : cat.getAllKeys()) {
+                catalog.put(k, cat.getLong(k));
             }
         }
         cart.clear();

@@ -115,6 +115,7 @@ public class EtiqueteuseItem extends Item {
             Antivol.remove(stack);
             return true;
         }
+        caisse.learnPrice(stack, price);
         Antivol.set(stack, caisse.getBlockPos(), price, ShopService.displayName(caisse));
         return true;
     }
