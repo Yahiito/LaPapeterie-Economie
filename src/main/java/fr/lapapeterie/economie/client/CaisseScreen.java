@@ -101,6 +101,18 @@ public class CaisseScreen extends Screen {
         String candidate = data.getString("candidate");
         addRenderableWidget(Button.builder(Component.literal(candidate.isEmpty() ? "Embaucher (approchez la personne)" : "Embaucher " + candidate),
                 b -> send(ShopActionPacket.Action.ADD_STAFF, "", 0)).bounds(left + 12, top + 90, WIDTH - 24, 20).build());
+        if (data.getBoolean("clubMod")) {
+            // Option « boîte de nuit » : la caisse devient la carte du bar (prix des verres et bouteilles)
+            boolean club = data.getBoolean("club");
+            addRenderableWidget(Button.builder(Component.literal("Boîte de nuit : " + (club ? "§aOui" : "Non")),
+                    b -> send(ShopActionPacket.Action.CLUB, "", 0)).bounds(left + 12, top + HEIGHT - 26, 150, 18).build());
+            if (club) addRenderableWidget(Button.builder(Component.literal("Prix du bar…"), b -> {
+                try {
+                    Class.forName("com.cinematv.client.ClientHooks").getMethod("openClubPrices", BlockPos.class).invoke(null, pos);
+                } catch (Exception ignored) {
+                }
+            }).bounds(left + 168, top + HEIGHT - 26, WIDTH - 180, 18).build());
+        }
         ListTag staff = data.getList("staff", Tag.TAG_COMPOUND);
         int y = top + 130;
         for (Tag t : staff) {

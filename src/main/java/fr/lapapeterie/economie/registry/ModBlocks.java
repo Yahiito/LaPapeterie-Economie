@@ -22,6 +22,7 @@ public final class ModBlocks {
                     .lightLevel(state -> 4)));
 
     public static final RegistryObject<Block> CAISSE = shop("caisse", fr.lapapeterie.economie.shop.ShopKind.CAISSE, 3);
+    public static final RegistryObject<Block> CAISSE_TPE = shop("caisse_tpe", fr.lapapeterie.economie.shop.ShopKind.CAISSE_TPE, 3);
     public static final RegistryObject<Block> TPE = shop("tpe", fr.lapapeterie.economie.shop.ShopKind.TPE, 2);
     public static final RegistryObject<Block> MONNAYEUR = shop("monnayeur", fr.lapapeterie.economie.shop.ShopKind.MONNAYEUR, 3);
     public static final RegistryObject<Block> PORTIQUE = shop("portique_antivol", fr.lapapeterie.economie.shop.ShopKind.PORTIQUE, 3);

@@ -31,6 +31,7 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.DISTRIBUTEUR.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> CAISSE = ITEMS.register("caisse", () -> new BlockItem(ModBlocks.CAISSE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CAISSE_TPE = ITEMS.register("caisse_tpe", () -> new BlockItem(ModBlocks.CAISSE_TPE.get(), new Item.Properties()));
     public static final RegistryObject<Item> TPE = ITEMS.register("tpe", () -> new BlockItem(ModBlocks.TPE.get(), new Item.Properties()));
     public static final RegistryObject<Item> MONNAYEUR = ITEMS.register("monnayeur", () -> new BlockItem(ModBlocks.MONNAYEUR.get(), new Item.Properties()));
     public static final RegistryObject<Item> PORTIQUE = ITEMS.register("portique_antivol", () -> new BlockItem(ModBlocks.PORTIQUE.get(), new Item.Properties()));

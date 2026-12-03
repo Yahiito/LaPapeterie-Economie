@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 
 /** Client → serveur : action sur une caisse, un TPE ou l'étiqueteuse. */
 public class ShopActionPacket {
-    public enum Action { SCAN, ADD_LINE, CLEAR, ADD_STAFF, REMOVE_STAFF, BUSINESS, RENAME, PAY_CARD, LABEL_PRICE }
+    public enum Action { SCAN, ADD_LINE, CLEAR, ADD_STAFF, REMOVE_STAFF, BUSINESS, RENAME, PAY_CARD, LABEL_PRICE, CLUB }
 
     public final BlockPos pos;
     public final Action action;

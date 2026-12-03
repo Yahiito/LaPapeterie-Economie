@@ -58,7 +58,7 @@ public final class ShopService {
 
     @Nullable
     public static ShopBlockEntity caisseAt(Level level, @Nullable BlockPos pos) {
-        if (pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ShopBlockEntity shop && shop.kind() == ShopKind.CAISSE) {
+        if (pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ShopBlockEntity shop && shop.kind().caisse()) {
             return shop;
         }
         return null;
@@ -69,7 +69,7 @@ public final class ShopService {
         ShopBlockEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-LINK_RANGE, -4, -LINK_RANGE), center.offset(LINK_RANGE, 4, LINK_RANGE))) {
-            if (level.getBlockEntity(pos) instanceof ShopBlockEntity shop && shop.kind() == ShopKind.CAISSE) {
+            if (level.getBlockEntity(pos) instanceof ShopBlockEntity shop && shop.kind().caisse()) {
                 double d = pos.distSqr(center);
                 if (d < bestDist) {
                     bestDist = d;
@@ -96,7 +96,7 @@ public final class ShopService {
     }
 
     public static void placed(ServerPlayer player, ShopBlockEntity shop) {
-        if (shop.kind() == ShopKind.CAISSE) {
+        if (shop.kind().caisse()) {
             shop.setOwner(player.getUUID(), RpNames.of(player));
             say(player, "Caisse installée. Clic droit pour l'ouvrir ; posez un TPE, un monnayeur et un portique à moins de "
                     + LINK_RANGE + " blocs, ils s'y relient tout seuls.", false);
@@ -114,7 +114,18 @@ public final class ShopService {
 
     public static void use(ServerPlayer player, ShopBlockEntity shop) {
         switch (shop.kind()) {
-            case CAISSE -> {
+            case CAISSE, CAISSE_TPE -> {
+                if (shop.kind() == ShopKind.CAISSE_TPE && !player.isShiftKeyDown() && player.getUUID().equals(shop.getCustomer())
+                        && shop.getStatus() != ShopBlockEntity.Status.PAID && !shop.getCart().isEmpty()) {
+                    // TPE intégré : le client paie sa note directement sur la caisse (accroupi : écran de caisse)
+                    expire(shop);
+                    CompoundTag data = new CompoundTag();
+                    data.putString("shop", displayName(shop));
+                    data.putLong("total", shop.total());
+                    data.putBoolean("hasCard", EconomyAPI.findCard(player) != null);
+                    ModNetwork.sendTo(player, new ShopStatePacket(shop.getBlockPos(), "tpe", data));
+                    return;
+                }
                 if (shop.getOwner() == null) {
                     shop.setOwner(player.getUUID(), RpNames.of(player));
                 }
@@ -193,6 +204,8 @@ public final class ShopService {
         data.putString("customName", caisse.getShopName());
         data.putString("owner", caisse.getOwnerName());
         data.putBoolean("isOwner", player.getUUID().equals(caisse.getOwner()));
+        data.putBoolean("club", caisse.isClub());
+        data.putBoolean("clubMod", net.minecraftforge.fml.ModList.get().isLoaded("cinematv"));
         data.putString("account", caisse.getBusinessName().isEmpty() ? "Compte de " + caisse.getOwnerName() : caisse.getBusinessName());
         data.putString("status", caisse.getStatus().name());
         data.putString("customer", caisse.getCustomerName());
@@ -255,8 +268,8 @@ public final class ShopService {
             return;
         }
         if (packet.action == ShopActionPacket.Action.PAY_CARD) {
-            if (shop.kind() == ShopKind.TPE) {
-                ShopBlockEntity caisse = linked(shop);
+            if (shop.kind() == ShopKind.TPE || shop.kind() == ShopKind.CAISSE_TPE) {
+                ShopBlockEntity caisse = shop.kind() == ShopKind.CAISSE_TPE ? shop : linked(shop);
                 if (caisse != null) {
                     String result = pay(player, caisse, true, packet.text);
                     CompoundTag data = new CompoundTag();
@@ -270,7 +283,7 @@ public final class ShopService {
             }
             return;
         }
-        if (shop.kind() != ShopKind.CAISSE || !shop.isStaff(player.getUUID())) {
+        if (!shop.kind().caisse() || !shop.isStaff(player.getUUID())) {
             return;
         }
         boolean owner = player.getUUID().equals(shop.getOwner());
@@ -344,6 +357,9 @@ public final class ShopService {
                         message = "§7Aucune entreprise MineBusiness : les ventes vont sur votre compte.";
                     }
                 }
+            }
+            case CLUB -> {
+                if (owner) shop.setClub(!shop.isClub());
             }
             case RENAME -> {
                 if (owner) {

@@ -13,7 +13,7 @@ public final class ModBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<ShopBlockEntity>> SHOP = BLOCK_ENTITIES.register("magasin",
-            () -> BlockEntityType.Builder.of(ShopBlockEntity::new, ModBlocks.CAISSE.get(), ModBlocks.TPE.get(),
+            () -> BlockEntityType.Builder.of(ShopBlockEntity::new, ModBlocks.CAISSE.get(), ModBlocks.CAISSE_TPE.get(), ModBlocks.TPE.get(),
                     ModBlocks.MONNAYEUR.get(), ModBlocks.PORTIQUE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")

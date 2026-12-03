@@ -40,6 +40,10 @@ public class ShopBlockEntity extends BlockEntity {
     private String businessId = "";
     private String businessName = "";
     private String shopName = "";
+    /** Mode « boîte de nuit » : la caisse sert de carte au bar (barman de CinemaTV), avec ses prix. */
+    private boolean club;
+    /** Prix du bar (centimes) : « G_&lt;boisson&gt; » pour un verre, « B_&lt;boisson&gt; » pour une bouteille ; 0 = pas à la carte. */
+    private final Map<String, Long> barPrices = new java.util.HashMap<>();
     private final List<Line> cart = new ArrayList<>();
     @Nullable private UUID customer;
     private String customerName = "";
@@ -90,6 +94,14 @@ public class ShopBlockEntity extends BlockEntity {
     public String getBusinessId() { return businessId; }
     public String getBusinessName() { return businessName; }
     public String getShopName() { return shopName; }
+    public boolean isClub() { return club; }
+    public void setClub(boolean club) { this.club = club; changed(); }
+    public Map<String, Long> getBarPrices() { return barPrices; }
+    /** Prix d'un article du bar, ou {@code def} s'il n'a jamais été réglé. */
+    public long barPrice(String key, long def) { return barPrices.getOrDefault(key, def); }
+    public void setBarPrice(String key, long cents) {
+        if (key.length() <= 40) barPrices.put(key, Math.max(0L, Math.min(100_000_000L, cents)));
+    }
     public List<Line> getCart() { return cart; }
     @Nullable public UUID getCustomer() { return customer; }
     public String getCustomerName() { return customerName; }
@@ -192,6 +204,10 @@ public class ShopBlockEntity extends BlockEntity {
         tag.putString("business", businessId);
         tag.putString("businessName", businessName);
         tag.putString("shopName", shopName);
+        tag.putBoolean("club", club);
+        CompoundTag bar = new CompoundTag();
+        barPrices.forEach(bar::putLong);
+        tag.put("barPrices", bar);
         if (full) {
             ListTag staffTag = new ListTag();
             staff.forEach((id, name) -> {
@@ -236,6 +252,10 @@ public class ShopBlockEntity extends BlockEntity {
         businessId = tag.getString("business");
         businessName = tag.getString("businessName");
         shopName = tag.getString("shopName");
+        club = tag.getBoolean("club");
+        barPrices.clear();
+        CompoundTag bar = tag.getCompound("barPrices");
+        for (String k : bar.getAllKeys()) barPrices.put(k, bar.getLong(k));
         if (tag.contains("staff")) {
             staff.clear();
             for (Tag t : tag.getList("staff", Tag.TAG_COMPOUND)) {

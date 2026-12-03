@@ -58,6 +58,16 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
         RenderUtil.faceFront(pose, facing);
         switch (shop.kind()) {
             case CAISSE -> renderCaisse(shop, level, pose, buffers, light);
+            case CAISSE_TPE -> {
+                renderCaisse(shop, level, pose, buffers, light);
+                // TPE intégré, posé à droite de la caisse (même modèle réduit à 65 %)
+                pose.pushPose();
+                pose.translate(-0.497F, 0, -0.03125F);
+                pose.scale(0.65F, 0.65F, 0.65F);
+                pose.translate(0, 0, 0.03125F);
+                renderTpe(shop, level, pose, buffers, light);
+                pose.popPose();
+            }
             case TPE -> renderTpe(linked(shop, level), level, pose, buffers, light);
             case MONNAYEUR -> renderMonnayeur(linked(shop, level), level, pose, buffers, light);
             case PORTIQUE -> renderGate(shop, level, pose, buffers, light);

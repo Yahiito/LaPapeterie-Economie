@@ -26,5 +26,6 @@
   "block.lapapeterie_economie.rayonnage_mural": "Wall Shelving",
   "block.lapapeterie_economie.portant": "Clothes Rack",
   "block.lapapeterie_economie.frigo": "Glass Fridge",
-  "item.lapapeterie_economie.etiqueteuse": "Anti-theft Labeler"
+  "item.lapapeterie_economie.etiqueteuse": "Anti-theft Labeler",
+  "block.lapapeterie_economie.caisse_tpe": "Cash register with built-in card terminal"
 }

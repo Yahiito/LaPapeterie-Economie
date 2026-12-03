@@ -57,6 +57,7 @@ public class ShopBlock extends HorizontalDirectionalBlock implements EntityBlock
     private VoxelShape northShape() {
         return switch (kind) {
             case CAISSE -> Shapes.or(Block.box(2, 0, 3, 14, 4, 13), Block.box(3, 4, 10, 13, 12, 12));
+            case CAISSE_TPE -> Shapes.or(Block.box(2, 0, 3, 14, 4, 13), Block.box(3, 4, 10, 13, 12, 12), Block.box(14, 0, 7, 16, 4, 10));
             case TPE -> Block.box(5, 0, 7, 11, 6, 10);
             case MONNAYEUR -> Block.box(2, 0, 4, 14, 14, 12);
             case PORTIQUE -> Shapes.or(Block.box(0, 0, 6, 2, 16, 10), Block.box(14, 0, 6, 16, 16, 10));

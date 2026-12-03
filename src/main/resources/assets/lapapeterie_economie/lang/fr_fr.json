@@ -26,5 +26,6 @@
   "block.lapapeterie_economie.rayonnage_mural": "Rayonnage mural",
   "block.lapapeterie_economie.portant": "Portant à vêtements (dressing)",
   "block.lapapeterie_economie.frigo": "Frigo vitré",
-  "item.lapapeterie_economie.etiqueteuse": "Étiqueteuse antivol"
+  "item.lapapeterie_economie.etiqueteuse": "Étiqueteuse antivol",
+  "block.lapapeterie_economie.caisse_tpe": "Caisse avec TPE intégré"
 }

@@ -59,7 +59,7 @@ public class EtiqueteuseItem extends Item {
         }
         ItemStack tool = context.getItemInHand();
         BlockEntity be = level.getBlockEntity(context.getClickedPos());
-        if (be instanceof ShopBlockEntity shop && shop.kind() == ShopKind.CAISSE) {
+        if (be instanceof ShopBlockEntity shop && shop.kind().caisse()) {
             if (!shop.isStaff(player.getUUID())) {
                 ShopService.say(player, "Seuls le gérant et les employés peuvent relier une étiqueteuse à cette caisse.", true);
                 return InteractionResult.FAIL;
