@@ -30,6 +30,13 @@ public final class ModItems {
     public static final RegistryObject<Item> DISTRIBUTEUR = ITEMS.register("distributeur",
             () -> new BlockItem(ModBlocks.DISTRIBUTEUR.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> CAISSE = ITEMS.register("caisse", () -> new BlockItem(ModBlocks.CAISSE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TPE = ITEMS.register("tpe", () -> new BlockItem(ModBlocks.TPE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MONNAYEUR = ITEMS.register("monnayeur", () -> new BlockItem(ModBlocks.MONNAYEUR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> PORTIQUE = ITEMS.register("portique_antivol", () -> new BlockItem(ModBlocks.PORTIQUE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ETIQUETEUSE = ITEMS.register("etiqueteuse",
+            () -> new fr.lapapeterie.economie.item.EtiqueteuseItem(new Item.Properties().stacksTo(1)));
+
     public static Item money(Denomination denomination) {
         return MONEY.get(denomination).get();
     }

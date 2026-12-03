@@ -21,5 +21,16 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> 4)));
 
+    public static final RegistryObject<Block> CAISSE = shop("caisse", fr.lapapeterie.economie.shop.ShopKind.CAISSE, 3);
+    public static final RegistryObject<Block> TPE = shop("tpe", fr.lapapeterie.economie.shop.ShopKind.TPE, 2);
+    public static final RegistryObject<Block> MONNAYEUR = shop("monnayeur", fr.lapapeterie.economie.shop.ShopKind.MONNAYEUR, 3);
+    public static final RegistryObject<Block> PORTIQUE = shop("portique_antivol", fr.lapapeterie.economie.shop.ShopKind.PORTIQUE, 3);
+
+    private static RegistryObject<Block> shop(String id, fr.lapapeterie.economie.shop.ShopKind kind, int light) {
+        return BLOCKS.register(id, () -> new fr.lapapeterie.economie.block.ShopBlock(kind, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(2.5F, 1200.0F).sound(SoundType.METAL).noOcclusion()
+                .lightLevel(state -> light)));
+    }
+
     private ModBlocks() {}
 }

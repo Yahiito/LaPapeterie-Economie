@@ -16,5 +16,10 @@
   "item.lapapeterie_economie.billet_200_euros": "Billet de 200 €",
   "item.lapapeterie_economie.billet_500_euros": "Billet de 500 €",
   "item.lapapeterie_economie.carte_bancaire": "Carte bancaire",
-  "block.lapapeterie_economie.distributeur": "Distributeur automatique de billets"
+  "block.lapapeterie_economie.distributeur": "Distributeur automatique de billets",
+  "block.lapapeterie_economie.caisse": "Caisse enregistreuse",
+  "block.lapapeterie_economie.tpe": "Terminal de paiement (TPE)",
+  "block.lapapeterie_economie.monnayeur": "Monnayeur (paiement en espèces)",
+  "block.lapapeterie_economie.portique_antivol": "Portique antivol",
+  "item.lapapeterie_economie.etiqueteuse": "Étiqueteuse antivol"
 }

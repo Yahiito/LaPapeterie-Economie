@@ -16,5 +16,10 @@
   "item.lapapeterie_economie.billet_200_euros": "200 Euro Banknote",
   "item.lapapeterie_economie.billet_500_euros": "500 Euro Banknote",
   "item.lapapeterie_economie.carte_bancaire": "Bank Card",
-  "block.lapapeterie_economie.distributeur": "Cash Machine (ATM)"
+  "block.lapapeterie_economie.distributeur": "Cash Machine (ATM)",
+  "block.lapapeterie_economie.caisse": "Cash Register",
+  "block.lapapeterie_economie.tpe": "Card Terminal",
+  "block.lapapeterie_economie.monnayeur": "Cash Payment Machine",
+  "block.lapapeterie_economie.portique_antivol": "Anti-theft Gate",
+  "item.lapapeterie_economie.etiqueteuse": "Anti-theft Labeler"
 }

@@ -59,6 +59,14 @@ Un bloc orientable avec un écran dédié :
 - Affichage du titulaire, du numéro de carte masqué, du solde, du liquide porté et des **dernières opérations**.
 - Plafond de retrait par opération configurable.
 
+### Magasins : caisse, TPE, monnayeur, portique antivol
+- **Caisse enregistreuse** : celui qui la pose en est le gérant. Écran client à l'avant (bienvenue, total, « payé » ou « refusé ») et écran caissier à l'arrière (client, articles, total).
+- **Étiqueteuse antivol** : accroupi + clic sur la caisse pour la relier, accroupi + clic dans le vide pour régler le prix. Un clic sur un coffre étiquette tout son contenu ; un clic dans le vide étiquette l'objet tenu en main gauche. Avec un prix à 0 €, elle retire les étiquettes.
+- **Encaissement** : le caissier scanne le client le plus proche ou ajoute des montants à la main. Sans caissier, le client clique lui-même sur la caisse (libre-service).
+- **TPE** : paiement par carte avec le code. **Monnayeur** : paiement en espèces, la monnaie est rendue. Les deux se relient tout seuls à la caisse la plus proche (10 blocs) et affichent le montant en direct.
+- **Portique antivol** : on passe entre les deux poteaux. S'il reste un article étiqueté non payé, l'alarme sonne, les voyants clignotent en rouge et les employés sont prévenus.
+- **Réglages du gérant** : nom du magasin, employés, et compte qui encaisse (le sien ou celui d'une entreprise MineBusiness).
+
 ### Administration
 Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'importe quel joueur, même hors ligne, consulter son compte et son historique, voir le classement des fortunes, et donner des cartes ou du liquide. Toutes les opérations d'admin sont journalisées dans les logs du serveur.
 

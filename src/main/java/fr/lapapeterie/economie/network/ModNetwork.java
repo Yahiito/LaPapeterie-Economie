@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LaPapeterieEconomie.MODID, "main"),
@@ -29,6 +29,12 @@ public final class ModNetwork {
                 .decoder(AtmActionPacket::new)
                 .consumerMainThread(AtmActionPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(ShopStatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ShopStatePacket::encode).decoder(ShopStatePacket::new)
+                .consumerMainThread(ShopStatePacket::handle).add();
+        CHANNEL.messageBuilder(ShopActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ShopActionPacket::encode).decoder(ShopActionPacket::new)
+                .consumerMainThread(ShopActionPacket::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {
