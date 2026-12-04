@@ -202,4 +202,4 @@ Mod développé par **Yahiito** pour la suite La Papeterie.
 
 © Yahiito — Tous droits réservés.
 
-> **Réaliste** : textures 512 px faites à l'avance face par face d'après les modèles 3D (matières, relief, contours lissés), dans `lapapeterie_quality/realistic/`.
+> **Réaliste** : toutes les textures sont redessinées de zéro en 512 px (billets avec bande holographique, pièces bimétal en relief, carte à puce, distributeur, caisse, TPE, frigo vitré, gondoles…), dans `lapapeterie_quality/realistic/`.
