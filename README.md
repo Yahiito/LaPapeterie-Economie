@@ -201,3 +201,5 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 Mod développé par **Yahiito** pour la suite La Papeterie.
 
 © Yahiito — Tous droits réservés.
+
+> **Réaliste** : textures 512 px faites à l'avance face par face d'après les modèles 3D (matières, relief, contours lissés), dans `lapapeterie_quality/realistic/`.
