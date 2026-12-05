@@ -62,6 +62,9 @@ Un bloc orientable avec un écran dédié :
 ### Magasins : caisse, TPE, monnayeur, étagères, frigo, portique antivol
 - **Caisse enregistreuse** : celui qui la pose en est le gérant. Écran client à l'avant (bienvenue, total, « payé » ou « refusé ») et écran caissier à l'arrière (client, articles, total).
 - **Étiqueteuse antivol** : accroupi + clic sur la caisse pour la relier, accroupi + clic dans le vide pour régler le prix. Un clic sur un coffre étiquette tout son contenu ; un clic dans le vide étiquette l'objet tenu en main gauche. Avec un prix à 0 €, elle retire les étiquettes.
+- **Caisse automatique** : borne libre-service de 2 blocs (grand écran, TPE intégré) : le client scanne ses articles et paie par carte.
+- **Clé de gérant** : en mode liaison, clic sur une caisse puis sur une étagère, un frigo, un TPE, un monnayeur ou un portique pour le relier, sans limite de distance (une étagère peut être reliée à plusieurs caisses). En mode taille, clic sur une étagère pour l'allonger (jusqu'à 8 blocs), accroupi pour la raccourcir. Accroupi + clic dans le vide : changer de mode.
+- **Présentoirs** : étagères, gondoles et portants se raccordent quand ils sont côte à côte. Portant de 1,5 bloc, étal à paniers pour les fruits et légumes, frigo de 2 blocs dont on ouvre la porte d'un clic avant de prendre l'article visé.
 - **Encaissement** : le caissier scanne le client le plus proche ou ajoute des montants à la main. Sans caissier, le client clique lui-même sur la caisse (libre-service).
 - **Caisse avec TPE intégré** (1.4.1) : le client paie par carte directement sur la caisse, sans TPE à relier (accroupi = écran de caisse). L'écran affiche le prix, puis « Accepté » ou « Refusé ».
 - **Option « Boîte de nuit »** (1.4.1, avec CinemaTV) : dans les réglages de la caisse, active la carte du bar et la saisie des prix des verres et bouteilles ; le barman de CinemaTV sert à ces prix.

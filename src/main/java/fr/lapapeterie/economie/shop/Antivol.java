@@ -19,7 +19,20 @@ import java.util.List;
 public final class Antivol {
     public static final String TAG = "lp_antivol";
 
-    public record Tag(BlockPos shop, long unitPrice, String shopName) {}
+    /** {@code others} : autres caisses où l'article peut être payé (étagère reliée à plusieurs caisses). */
+    public record Tag(BlockPos shop, long unitPrice, String shopName, long[] others) {
+        public boolean payableAt(BlockPos caisse) {
+            if (shop.equals(caisse)) {
+                return true;
+            }
+            for (long o : others) {
+                if (o == caisse.asLong()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     private Antivol() {}
 
@@ -35,14 +48,23 @@ public final class Antivol {
             return null;
         }
         CompoundTag t = root.getCompound(TAG);
-        return new Tag(BlockPos.of(t.getLong("shop")), t.getLong("price"), t.getString("name"));
+        return new Tag(BlockPos.of(t.getLong("shop")), t.getLong("price"), t.getString("name"), t.getLongArray("others"));
     }
 
     public static void set(ItemStack stack, BlockPos shop, long unitPrice, String shopName) {
+        set(stack, List.of(shop), unitPrice, shopName);
+    }
+
+    /** Étiquette payable dans chacune des caisses (la première donne le nom du magasin). */
+    public static void set(ItemStack stack, List<BlockPos> shops, long unitPrice, String shopName) {
+        BlockPos shop = shops.get(0);
         CompoundTag t = new CompoundTag();
         t.putLong("shop", shop.asLong());
         t.putLong("price", unitPrice);
         t.putString("name", shopName);
+        if (shops.size() > 1) {
+            t.putLongArray("others", shops.subList(1, shops.size()).stream().mapToLong(BlockPos::asLong).toArray());
+        }
         stack.getOrCreateTag().put(TAG, t);
     }
 
@@ -73,7 +95,7 @@ public final class Antivol {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
             Tag tag = get(stack);
-            if (tag != null && tag.shop().equals(shop)) {
+            if (tag != null && tag.payableAt(shop)) {
                 String label = (stack.getCount() > 1 ? stack.getCount() + "× " : "") + stripTag(stack);
                 lines.add(new ShopBlockEntity.Line(label, tag.unitPrice() * stack.getCount(), true));
             }
@@ -90,7 +112,7 @@ public final class Antivol {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
             Tag tag = get(stack);
-            if (tag != null && tag.shop().equals(shop)) {
+            if (tag != null && tag.payableAt(shop)) {
                 remove(stack);
             }
         }

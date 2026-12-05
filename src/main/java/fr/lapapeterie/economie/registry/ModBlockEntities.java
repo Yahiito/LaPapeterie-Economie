@@ -13,13 +13,13 @@ public final class ModBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<ShopBlockEntity>> SHOP = BLOCK_ENTITIES.register("magasin",
-            () -> BlockEntityType.Builder.of(ShopBlockEntity::new, ModBlocks.CAISSE.get(), ModBlocks.CAISSE_TPE.get(), ModBlocks.TPE.get(),
+            () -> BlockEntityType.Builder.of(ShopBlockEntity::new, ModBlocks.CAISSE.get(), ModBlocks.CAISSE_TPE.get(), ModBlocks.CAISSE_AUTO.get(), ModBlocks.TPE.get(),
                     ModBlocks.MONNAYEUR.get(), ModBlocks.PORTIQUE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<fr.lapapeterie.economie.shop.ShelfBlockEntity>> SHELF = BLOCK_ENTITIES.register("etagere",
             () -> BlockEntityType.Builder.of(fr.lapapeterie.economie.shop.ShelfBlockEntity::new, ModBlocks.ETAGERE.get(),
-                    ModBlocks.GONDOLE.get(), ModBlocks.RAYONNAGE_MURAL.get(), ModBlocks.PORTANT.get()).build(null));
+                    ModBlocks.GONDOLE.get(), ModBlocks.RAYONNAGE_MURAL.get(), ModBlocks.PORTANT.get(), ModBlocks.ETAL.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<fr.lapapeterie.economie.shop.FridgeBlockEntity>> FRIDGE = BLOCK_ENTITIES.register("frigo",

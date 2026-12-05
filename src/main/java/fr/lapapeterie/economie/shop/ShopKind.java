@@ -7,6 +7,8 @@ public enum ShopKind {
     CAISSE,
     /** Caisse avec TPE intégré : le client paie par carte directement sur la caisse. */
     CAISSE_TPE,
+    /** Caisse automatique (borne libre-service, 2 blocs de haut) : le client scanne et paie par carte. */
+    CAISSE_AUTO,
     /** Terminal de paiement par carte, relié à une caisse. */
     TPE,
     /** Monnayeur : paiement en liquide (monnaie rendue), relié à une caisse. */
@@ -16,6 +18,11 @@ public enum ShopKind {
 
     /** Caisse (avec ou sans TPE intégré). */
     public boolean caisse() {
-        return this == CAISSE || this == CAISSE_TPE;
+        return this == CAISSE || this == CAISSE_TPE || this == CAISSE_AUTO;
+    }
+
+    /** Caisse qui encaisse elle-même la carte du client. */
+    public boolean integratedTpe() {
+        return this == CAISSE_TPE || this == CAISSE_AUTO;
     }
 }

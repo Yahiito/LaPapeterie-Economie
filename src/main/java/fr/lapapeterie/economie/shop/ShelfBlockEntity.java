@@ -16,35 +16,51 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Étagère de magasin : 6 cases (3 colonnes × 2 niveaux), chacune avec un article, un stock et un prix.
+ * Présentoir de magasin : jusqu'à 12 cases (3 colonnes × 1 à 4 niveaux), chacune avec un article, un stock et un prix.
  * Un article pris par un client reçoit l'étiquette antivol au prix de la case.
  */
 public class ShelfBlockEntity extends BlockEntity {
-    public static final int SLOTS = 9;
+    public static final int SLOTS = 12;
     public static final int MAX_STOCK = 512;
 
     private final ItemStack[] items = new ItemStack[SLOTS];
     private final int[] counts = new int[SLOTS];
     private final long[] prices = new long[SLOTS];
-    @Nullable private BlockPos link;
+    /** Caisses reliées (la première encaisse par défaut et donne le nom du magasin). */
+    private final java.util.List<BlockPos> links = new java.util.ArrayList<>();
 
     public ShelfBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.SHELF.get(), pos, state);
+        this(ModBlockEntities.SHELF.get(), pos, state);
+    }
+
+    protected ShelfBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         java.util.Arrays.fill(items, ItemStack.EMPTY);
     }
 
     public ShelfStyle style() {
-        return getBlockState().getBlock() instanceof fr.lapapeterie.economie.block.ShelfBlock b ? b.style() : ShelfStyle.ETAGERE;
+        return ShelfStyle.of(getBlockState());
     }
 
     public ItemStack item(int slot) { return items[slot]; }
     public int count(int slot) { return counts[slot]; }
     public long price(int slot) { return prices[slot]; }
-    @Nullable public BlockPos getLink() { return link; }
+    public java.util.List<BlockPos> getLinks() { return links; }
 
-    public void setLink(@Nullable BlockPos link) {
-        this.link = link;
+    public void setLinks(java.util.Collection<BlockPos> list) {
+        links.clear();
+        list.forEach(p -> links.add(p.immutable()));
         changed();
+    }
+
+    /** Ajoute ou retire une caisse. Renvoie vrai si elle est maintenant reliée. */
+    public boolean toggleLink(BlockPos caisse) {
+        boolean added = !links.remove(caisse);
+        if (added) {
+            links.add(caisse.immutable());
+        }
+        changed();
+        return added;
     }
 
     public void setPrice(int slot, long cents) {
@@ -112,9 +128,7 @@ public class ShelfBlockEntity extends BlockEntity {
             list.add(s);
         }
         tag.put("slots", list);
-        if (link != null) {
-            tag.put("link", NbtUtils.writeBlockPos(link));
-        }
+        tag.putLongArray("links", links.stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     @Override
@@ -127,7 +141,18 @@ public class ShelfBlockEntity extends BlockEntity {
             counts[i] = items[i].isEmpty() ? 0 : s.getInt("count");
             prices[i] = s.getLong("price");
         }
-        link = tag.contains("link") ? NbtUtils.readBlockPos(tag.getCompound("link")) : null;
+        links.clear();
+        for (long l : tag.getLongArray("links")) {
+            links.add(BlockPos.of(l));
+        }
+        if (tag.contains("link")) {
+            links.add(NbtUtils.readBlockPos(tag.getCompound("link")));
+        }
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(worldPosition, worldPosition.offset(1, 2, 1));
     }
 
     @Override

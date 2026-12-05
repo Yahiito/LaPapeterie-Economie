@@ -21,26 +21,67 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Étagère de magasin (3 colonnes × 2 niveaux). */
+/** Présentoir de magasin (3 colonnes × 1 à 4 niveaux). Se raccorde aux présentoirs identiques posés à côté. */
 public class ShelfBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    /** Raccordé au voisin de gauche (côté x bas du modèle) / de droite. */
+    public static final BooleanProperty LEFT = BooleanProperty.create("left");
+    public static final BooleanProperty RIGHT = BooleanProperty.create("right");
+
     private final fr.lapapeterie.economie.shop.ShelfStyle style;
 
     public ShelfBlock(fr.lapapeterie.economie.shop.ShelfStyle style, Properties properties) {
         super(properties);
         this.style = style;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LEFT, false).setValue(RIGHT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LEFT, RIGHT);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return connect(defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()), context.getLevel(), context.getClickedPos());
+    }
+
+    /** Côté « gauche » du modèle (x bas pour un présentoir tourné vers le nord). */
+    public static Direction leftOf(Direction facing) {
+        return facing.getCounterClockWise();
+    }
+
+    private BlockState connect(BlockState state, LevelAccessor level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return state.setValue(LEFT, joins(state, level.getBlockState(pos.relative(leftOf(facing)))))
+                .setValue(RIGHT, joins(state, level.getBlockState(pos.relative(leftOf(facing).getOpposite()))));
+    }
+
+    private static boolean joins(BlockState state, BlockState other) {
+        return other.is(state.getBlock()) && other.getValue(FACING) == state.getValue(FACING);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return dir.getAxis().isHorizontal() ? connect(state, level, pos) : state;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (style) {
+            case DRESSING -> ShopBlock.rotate(Block.box(0, 0, 1, 16, 24, 15), state.getValue(FACING));
+            case ETAL -> ShopBlock.rotate(Block.box(0, 0, 0.5, 16, 14, 16), state.getValue(FACING));
+            default -> Shapes.block();
+        };
     }
 
     public fr.lapapeterie.economie.shop.ShelfStyle style() {
@@ -65,8 +106,7 @@ public class ShelfBlock extends HorizontalDirectionalBlock implements EntityBloc
             return -1;
         }
         int col = Math.min(2, (int) ((local - 1 / 16.0) / (14 / 16.0) * 3));
-        fr.lapapeterie.economie.shop.ShelfStyle st = state.getBlock() instanceof ShelfBlock sb ? sb.style : fr.lapapeterie.economie.shop.ShelfStyle.ETAGERE;
-        return st.levelAt(y) * 3 + col;
+        return fr.lapapeterie.economie.shop.ShelfStyle.of(state).levelAt(y) * 3 + col;
     }
 
     @Override
@@ -79,7 +119,7 @@ public class ShelfBlock extends HorizontalDirectionalBlock implements EntityBloc
     @Override
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) {
+        if (hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).getItem() instanceof fr.lapapeterie.economie.item.CleGerantItem) {
             return InteractionResult.PASS;
         }
         int slot = slotAt(state, pos, hit.getLocation());

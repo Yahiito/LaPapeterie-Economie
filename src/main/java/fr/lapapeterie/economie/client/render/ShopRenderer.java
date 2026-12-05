@@ -57,9 +57,21 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
         pose.pushPose();
         RenderUtil.faceFront(pose, facing);
         switch (shop.kind()) {
-            case CAISSE -> renderCaisse(shop, level, pose, buffers, light);
+            case CAISSE -> renderCaisse(shop, level, pose, buffers, light, true);
+            case CAISSE_AUTO -> {
+                // Grand écran en haut de la borne, TPE sur le module de paiement
+                pose.pushPose();
+                pose.translate(0, 1.0625F, 0.2795F);
+                pose.scale(1.25F, 1.25F, 1.25F);
+                renderCaisse(shop, level, pose, buffers, light, false);
+                pose.popPose();
+                pose.pushPose();
+                pose.translate(0, 13 / 16F, 4 / 16F);
+                renderTpe(shop, level, pose, buffers, light);
+                pose.popPose();
+            }
             case CAISSE_TPE -> {
-                renderCaisse(shop, level, pose, buffers, light);
+                renderCaisse(shop, level, pose, buffers, light, true);
                 // TPE intégré, posé à droite de la caisse (même modèle réduit à 65 %)
                 pose.pushPose();
                 pose.translate(-0.497F, 0, -0.03125F);
@@ -80,7 +92,7 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
         return shop.getLink() != null && level.getBlockEntity(shop.getLink()) instanceof ShopBlockEntity c ? c : null;
     }
 
-    private void renderCaisse(ShopBlockEntity caisse, Level level, PoseStack pose, MultiBufferSource buffers, int light) {
+    private void renderCaisse(ShopBlockEntity caisse, Level level, PoseStack pose, MultiBufferSource buffers, int light, boolean cashierScreen) {
         Show show = show(caisse, level);
         // Afficheur client (face avant du panneau)
         float z = -0.122F;
@@ -110,6 +122,9 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
             }
         }
 
+        if (!cashierScreen) {
+            return;
+        }
         // Écran du caissier (face arrière)
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180));
@@ -195,6 +210,11 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
 
     private String fit(String text, float maxWidth, float size) {
         return font.plainSubstrByWidth(text, (int) (maxWidth / size * 9.0F));
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(ShopBlockEntity shop) {
+        return shop.kind() == fr.lapapeterie.economie.shop.ShopKind.CAISSE_AUTO;
     }
 
     @Override

@@ -23,6 +23,8 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> CAISSE = shop("caisse", fr.lapapeterie.economie.shop.ShopKind.CAISSE, 3);
     public static final RegistryObject<Block> CAISSE_TPE = shop("caisse_tpe", fr.lapapeterie.economie.shop.ShopKind.CAISSE_TPE, 3);
+    public static final RegistryObject<Block> CAISSE_AUTO = BLOCKS.register("caisse_auto", () -> new fr.lapapeterie.economie.block.KioskBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(2.5F, 1200.0F).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 5)));
     public static final RegistryObject<Block> TPE = shop("tpe", fr.lapapeterie.economie.shop.ShopKind.TPE, 2);
     public static final RegistryObject<Block> MONNAYEUR = shop("monnayeur", fr.lapapeterie.economie.shop.ShopKind.MONNAYEUR, 3);
     public static final RegistryObject<Block> PORTIQUE = shop("portique_antivol", fr.lapapeterie.economie.shop.ShopKind.PORTIQUE, 3);
@@ -31,6 +33,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> GONDOLE = shelf("gondole", fr.lapapeterie.economie.shop.ShelfStyle.GONDOLE, SoundType.METAL);
     public static final RegistryObject<Block> RAYONNAGE_MURAL = shelf("rayonnage_mural", fr.lapapeterie.economie.shop.ShelfStyle.MURALE, SoundType.METAL);
     public static final RegistryObject<Block> PORTANT = shelf("portant", fr.lapapeterie.economie.shop.ShelfStyle.DRESSING, SoundType.METAL);
+    public static final RegistryObject<Block> ETAL = shelf("etal", fr.lapapeterie.economie.shop.ShelfStyle.ETAL, SoundType.WOOD);
     public static final RegistryObject<Block> FRIGO = BLOCKS.register("frigo", () -> new fr.lapapeterie.economie.block.FridgeBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(2.5F, 600.0F).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 6)));
 

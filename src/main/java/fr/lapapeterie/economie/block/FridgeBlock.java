@@ -1,6 +1,5 @@
 package fr.lapapeterie.economie.block;
 
-import fr.lapapeterie.economie.item.EtiqueteuseItem;
 import fr.lapapeterie.economie.shop.FridgeBlockEntity;
 import fr.lapapeterie.economie.shop.ShopService;
 import net.minecraft.core.BlockPos;
@@ -25,19 +24,23 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Frigo vitré de magasin. */
+/** Frigo vitré de magasin (2 blocs). Un clic ouvre la porte, puis on prend l'article visé comme sur une étagère. */
 public class FridgeBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.world.level.block.state.properties.DoubleBlockHalf> HALF =
             net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPEN =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN;
+    /** La porte se referme 10 s après la dernière utilisation. */
+    private static final int CLOSE_DELAY = 200;
 
     public FridgeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER).setValue(OPEN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF);
+        builder.add(FACING, HALF, OPEN);
     }
 
     @Override
@@ -78,31 +81,71 @@ public class FridgeBlock extends HorizontalDirectionalBlock implements EntityBlo
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         level.setBlock(pos.above(), state.setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
         if (!level.isClientSide && placer instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof FridgeBlockEntity fridge) {
-            ShopService.say(player, fridge.caisse() == null ? "Aucune caisse à moins de " + ShopService.LINK_RANGE + " blocs : posez d'abord la caisse."
-                    : "Frigo relié à « " + ShopService.displayName(fridge.caisse()) + " ». Les articles au prix connu sont étiquetés en les rangeant.", fridge.caisse() == null);
+            fr.lapapeterie.economie.shop.ShelfService.placed(player, fridge);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (player.getItemInHand(hand).getItem() instanceof EtiqueteuseItem) {
+        if (hand != InteractionHand.MAIN_HAND || player.getItemInHand(hand).getItem() instanceof fr.lapapeterie.economie.item.CleGerantItem) {
             return InteractionResult.PASS;
         }
         BlockPos lower = isLower(state) ? pos : pos.below();
-        if (!level.isClientSide && level.getBlockEntity(lower) instanceof FridgeBlockEntity fridge) {
-            fridge.caisse();
-            player.openMenu(fridge);
-            level.playSound(null, lower, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.6F);
+        BlockState base = level.getBlockState(lower);
+        if (!base.is(this)) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(lower) instanceof FridgeBlockEntity fridge) {
+            if (!base.getValue(OPEN)) {
+                setOpen(level, lower, base, true);
+                level.playSound(null, lower, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.6F);
+            } else {
+                int slot = ShelfBlock.slotAt(base, lower, hit.getLocation());
+                if (slot >= 0) {
+                    fr.lapapeterie.economie.shop.ShelfService.use(serverPlayer, fridge, slot);
+                }
+            }
+            fridge.closeAt = level.getGameTime() + CLOSE_DELAY;
+            level.scheduleTick(lower, this, CLOSE_DELAY);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void setOpen(Level level, BlockPos lower, BlockState base, boolean open) {
+        level.setBlock(lower, base.setValue(OPEN, open), Block.UPDATE_ALL);
+        BlockState top = level.getBlockState(lower.above());
+        if (top.is(base.getBlock())) {
+            level.setBlock(lower.above(), top.setValue(OPEN, open), Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!isLower(state) || !state.getValue(OPEN)) {
+            return;
+        }
+        long left = level.getBlockEntity(pos) instanceof FridgeBlockEntity fridge ? fridge.closeAt - level.getGameTime() : 0;
+        if (left > 0) {
+            level.scheduleTick(pos, this, (int) left);
+        } else {
+            setOpen(level, pos, state, false);
+            level.playSound(null, pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.6F);
+        }
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FridgeBlockEntity fridge) {
-            Containers.dropContents(level, pos, fridge);
+            for (int i = 0; i < fridge.style().slots(); i++) {
+                ItemStack out;
+                while (!(out = fridge.take(i, 64)).isEmpty()) {
+                    Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, out);
+                }
+            }
+            fridge.leftovers().forEach(s -> Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s));
         }
         super.onRemove(state, level, pos, newState, moved);
     }

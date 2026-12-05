@@ -31,6 +31,7 @@ import java.util.UUID;
 public final class ShopService {
     /** Distance maximale entre une caisse et ses TPE / monnayeurs / portiques. */
     public static final int LINK_RANGE = 10;
+    /** Plus loin : relier avec la clé de gérant. */
     /** Distance maximale du client scanné par la caisse. */
     private static final double SCAN_RANGE = 5;
     /** Un panier abandonné libère la caisse au bout de 3 minutes. */
@@ -104,7 +105,7 @@ public final class ShopService {
         }
         ShopBlockEntity caisse = linked(shop);
         if (caisse == null) {
-            say(player, "Aucune caisse à moins de " + LINK_RANGE + " blocs : posez d'abord la caisse.", true);
+            say(player, "Aucune caisse à moins de " + LINK_RANGE + " blocs : posez la caisse ou reliez avec la clé de gérant.", true);
         } else {
             say(player, "Relié à « " + displayName(caisse) + " ».", false);
         }
@@ -114,8 +115,8 @@ public final class ShopService {
 
     public static void use(ServerPlayer player, ShopBlockEntity shop) {
         switch (shop.kind()) {
-            case CAISSE, CAISSE_TPE -> {
-                if (shop.kind() == ShopKind.CAISSE_TPE && !player.isShiftKeyDown() && player.getUUID().equals(shop.getCustomer())
+            case CAISSE, CAISSE_TPE, CAISSE_AUTO -> {
+                if (shop.kind().integratedTpe() && !player.isShiftKeyDown() && player.getUUID().equals(shop.getCustomer())
                         && shop.getStatus() != ShopBlockEntity.Status.PAID && !shop.getCart().isEmpty()) {
                     // TPE intégré : le client paie sa note directement sur la caisse (accroupi : écran de caisse)
                     expire(shop);
@@ -268,8 +269,8 @@ public final class ShopService {
             return;
         }
         if (packet.action == ShopActionPacket.Action.PAY_CARD) {
-            if (shop.kind() == ShopKind.TPE || shop.kind() == ShopKind.CAISSE_TPE) {
-                ShopBlockEntity caisse = shop.kind() == ShopKind.CAISSE_TPE ? shop : linked(shop);
+            if (shop.kind() == ShopKind.TPE || shop.kind().integratedTpe()) {
+                ShopBlockEntity caisse = shop.kind().integratedTpe() ? shop : linked(shop);
                 if (caisse != null) {
                     String result = pay(player, caisse, true, packet.text);
                     CompoundTag data = new CompoundTag();

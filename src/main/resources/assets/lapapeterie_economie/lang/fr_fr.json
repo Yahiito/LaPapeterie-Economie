@@ -27,5 +27,8 @@
   "block.lapapeterie_economie.portant": "Portant à vêtements (dressing)",
   "block.lapapeterie_economie.frigo": "Frigo vitré",
   "item.lapapeterie_economie.etiqueteuse": "Étiqueteuse antivol",
-  "block.lapapeterie_economie.caisse_tpe": "Caisse avec TPE intégré"
+  "block.lapapeterie_economie.caisse_tpe": "Caisse avec TPE intégré",
+  "block.lapapeterie_economie.caisse_auto": "Caisse automatique",
+  "block.lapapeterie_economie.etal": "Étal à paniers",
+  "item.lapapeterie_economie.cle_gerant": "Clé de gérant"
 }

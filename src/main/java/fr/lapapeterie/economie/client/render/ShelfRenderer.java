@@ -22,7 +22,6 @@ import net.minecraft.world.phys.HitResult;
  * Prix sur la réglette, et fiche de l'article quand on vise la case.
  */
 public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
-    private static final float[] DEPTH = {-0.25F, 0.0F, 0.25F};
     private static final float[] SPREAD = {0.0F, -0.085F, 0.085F};
 
     private final Font font;
@@ -56,28 +55,28 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
             int col = slot % 3;
             int level = slot / 3;
             boolean hanging = style.hanging(level);
-            float base = hanging ? 0.53F : style.base(level);
+            float base = hanging ? 0.98F : style.base(level);
             float cx = columnX(col);
             ItemStack stack = shelf.item(slot);
             int n = visible(shelf.count(slot));
             boolean block = stack.getItem() instanceof BlockItem;
             for (int i = 0; i < n; i++) {
                 // Remplissage du fond vers l'avant : la case se vide par l'avant
-                float z = DEPTH[i / 3];
+                float z = style.depth(level) + (i / 3 - 1) * style.depthStep();
                 float x = cx + SPREAD[i % 3];
                 pose.pushPose();
                 pose.translate(x, base + (hanging ? 0.12F : block ? 0.07F : 0.1F), z);
-                float s = hanging ? 0.42F : block ? 0.22F : 0.28F;
+                float s = hanging ? 0.5F : block ? 0.22F : 0.28F;
                 pose.scale(s, s, s);
                 items.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffers, shelf.getLevel(), (int) shelf.getBlockPos().asLong() + slot * 31 + i);
                 pose.popPose();
             }
             // Réglette de prix
-            float stripY = hanging ? 0.97F : style.base(level) + 0.01F;
+            float stripY = style.stripY(level);
             long price = shelf.price(slot);
             if (price > 0 || shelf.count(slot) > 0) {
                 String text = price > 0 ? MoneyFormat.format(price) : "—";
-                RenderUtil.text(pose, buffers, font, text, cx, stripY, 0.3895F, 0.045F, style == fr.lapapeterie.economie.shop.ShelfStyle.DRESSING ? 0xFFFFFF : price > 0 ? 0xC0392B : 0x777777, 1, light);
+                RenderUtil.text(pose, buffers, font, text, cx, stripY, style.stripZ(level), 0.045F, style == fr.lapapeterie.economie.shop.ShelfStyle.DRESSING || style == fr.lapapeterie.economie.shop.ShelfStyle.ETAL ? 0xFFFFFF : price > 0 ? 0xC0392B : 0x777777, 1, light);
             }
             if (slot == aimed && shelf.count(slot) > 0) {
                 renderTag(pose, buffers, stack, shelf, slot, cx, base);
@@ -102,7 +101,8 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
 
     private static int aimedSlot(ShelfBlockEntity shelf) {
         HitResult hit = Minecraft.getInstance().hitResult;
-        if (hit instanceof BlockHitResult bhr && hit.getType() == HitResult.Type.BLOCK && bhr.getBlockPos().equals(shelf.getBlockPos())) {
+        if (hit instanceof BlockHitResult bhr && hit.getType() == HitResult.Type.BLOCK
+                && (bhr.getBlockPos().equals(shelf.getBlockPos()) || bhr.getBlockPos().equals(shelf.getBlockPos().above()) && shelf.style().height() > 1)) {
             return ShelfBlock.slotAt(shelf.getBlockState(), shelf.getBlockPos(), bhr.getLocation());
         }
         return -1;
