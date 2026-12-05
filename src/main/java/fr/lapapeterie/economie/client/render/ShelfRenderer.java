@@ -76,7 +76,8 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
             long price = shelf.price(slot);
             if (price > 0 || shelf.count(slot) > 0) {
                 String text = price > 0 ? MoneyFormat.format(price) : "—";
-                RenderUtil.text(pose, buffers, font, text, cx, stripY, style.stripZ(level), 0.045F, style == fr.lapapeterie.economie.shop.ShelfStyle.DRESSING || style == fr.lapapeterie.economie.shop.ShelfStyle.ETAL ? 0xFFFFFF : price > 0 ? 0xC0392B : 0x777777, 1, light);
+                RenderUtil.text(pose, buffers, font, text, cx * 1.09F, stripY, // étiquettes de la réglette un peu plus écartées que les cases
+                    style.stripZ(level), 0.045F, style == fr.lapapeterie.economie.shop.ShelfStyle.DRESSING || style == fr.lapapeterie.economie.shop.ShelfStyle.ETAL ? 0xFFFFFF : price > 0 ? 0xC0392B : 0x777777, 1, light);
             }
             if (slot == aimed && shelf.count(slot) > 0) {
                 renderTag(pose, buffers, stack, shelf, slot, cx, base);
