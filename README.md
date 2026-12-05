@@ -205,4 +205,6 @@ Mod développé par **Yahiito** pour la suite La Papeterie.
 
 © Yahiito — Tous droits réservés.
 
-> **Réaliste** : toutes les textures sont redessinées de zéro en 512 px (billets avec bande holographique, pièces bimétal en relief, carte à puce, distributeur, caisse, TPE, frigo vitré, gondoles…), dans `lapapeterie_quality/realistic/`.
+> Les étagères n'ont pas de prix imprimés : le prix affiché est celui que le mod pose sur la réglette quand un article est rangé. Les étagères et la clé de gérant sont déclinées à chaque niveau, de Très basse à Réaliste.
+>
+> **Réaliste** : toutes les textures sont redessinées de zéro en 512 px (billets avec bande holographique, pièces bimétal en relief, carte à puce, distributeur, caisse, TPE, frigo vitré, gondoles, étal, caisse automatique, clé de gérant…), dans `lapapeterie_quality/realistic/`.
