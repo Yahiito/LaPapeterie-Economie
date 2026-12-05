@@ -72,6 +72,14 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
                 }
                 float s = hanging ? 0.75F : block ? 0.22F : 0.28F;
                 pose.scale(s, s, s);
+                if (style == fr.lapapeterie.economie.shop.ShelfStyle.ETAL && !block) {
+                    // fruits en volume : deux images croisées, chaque fruit tourné un peu au hasard
+                    pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(((slot * 7 + i * 13) % 9) * 10F));
+                    for (int k = 0; k < 2; k++) {
+                        items.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffers, shelf.getLevel(), (int) shelf.getBlockPos().asLong() + slot * 31 + i);
+                        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90));
+                    }
+                } else
                 items.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffers, shelf.getLevel(), (int) shelf.getBlockPos().asLong() + slot * 31 + i);
                 pose.popPose();
             }

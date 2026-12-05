@@ -70,7 +70,7 @@ public class ShelfBlockEntity extends BlockEntity {
 
     /** Ajoute des articles (même objet que la case, ou case vide). Renvoie le nombre ajouté. */
     public int add(int slot, ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || (style() == ShelfStyle.ETAL && !stack.isEdible())) { // paniers : seulement ce qui se mange
             return 0;
         }
         ItemStack template = stack.copyWithCount(1);
