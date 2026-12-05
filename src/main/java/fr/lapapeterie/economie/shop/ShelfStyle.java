@@ -75,7 +75,8 @@ public enum ShelfStyle {
         if (this == ETAL) {
             return (level == 0 ? 7.0F : 13.0F) / 16;
         }
-        return base(level) + 0.01F;
+        // haut du texte : réglette centrée ~0,35 px sous la planche, demi-hauteur des chiffres 0,0175
+        return base(level) - 0.35F / 16 + 0.0175F;
     }
 
     /** Profondeur du texte du prix (face avant de la réglette). */
