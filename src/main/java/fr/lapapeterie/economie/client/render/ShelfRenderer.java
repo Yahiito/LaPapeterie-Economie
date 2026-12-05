@@ -65,8 +65,12 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
                 float z = style.depth(level) + (i / 3 - 1) * style.depthStep();
                 float x = cx + SPREAD[i % 3];
                 pose.pushPose();
-                pose.translate(x, base + (hanging ? 0.12F : block ? 0.07F : 0.1F), z);
-                float s = hanging ? 0.5F : block ? 0.22F : 0.28F;
+                pose.translate(x, base + (hanging ? 0.02F : block ? 0.07F : 0.1F), z);
+                if (hanging) { // de profil sur un cintre, comme dans une boutique
+                    pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90));
+                    hanger(pose, buffers, light);
+                }
+                float s = hanging ? 0.75F : block ? 0.22F : 0.28F;
                 pose.scale(s, s, s);
                 items.renderStatic(stack, ItemDisplayContext.FIXED, light, overlay, pose, buffers, shelf.getLevel(), (int) shelf.getBlockPos().asLong() + slot * 31 + i);
                 pose.popPose();
@@ -84,6 +88,21 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
             }
         }
         pose.popPose();
+    }
+
+    /** Cintre en bois : crochet métal sur la barre, deux bras inclinés et une traverse. */
+    private static void hanger(PoseStack pose, MultiBufferSource buffers, int light) {
+        int wood = 0xFF8A5A2B, metal = 0xFFB8B8B8;
+        RenderUtil.box(pose, buffers, -0.006F, 0.355F, -0.006F, 0.006F, 0.43F, 0.006F, metal, light);
+        RenderUtil.box(pose, buffers, -0.006F, 0.42F, -0.006F, 0.035F, 0.432F, 0.006F, metal, light);
+        for (int side = -1; side <= 1; side += 2) {
+            pose.pushPose();
+            pose.translate(0, 0.36F, 0);
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * 17));
+            RenderUtil.box(pose, buffers, side < 0 ? -0.28F : 0, -0.012F, -0.012F, side < 0 ? 0 : 0.28F, 0.012F, 0.012F, wood, light);
+            pose.popPose();
+        }
+        RenderUtil.box(pose, buffers, -0.26F, 0.27F, -0.006F, 0.26F, 0.28F, 0.006F, wood, light);
     }
 
     private void renderTag(PoseStack pose, MultiBufferSource buffers, ItemStack stack, ShelfBlockEntity shelf, int slot, float cx, float base) {
