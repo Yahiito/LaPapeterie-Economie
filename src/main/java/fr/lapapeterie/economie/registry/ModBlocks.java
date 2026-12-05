@@ -21,6 +21,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> 4)));
 
+    public static final RegistryObject<Block> BORNE_DAB = BLOCKS.register("borne_dab",
+            () -> new fr.lapapeterie.economie.block.AtmKioskBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> 4)));
+
     public static final RegistryObject<Block> CAISSE = shop("caisse", fr.lapapeterie.economie.shop.ShopKind.CAISSE, 3);
     public static final RegistryObject<Block> CAISSE_TPE = shop("caisse_tpe", fr.lapapeterie.economie.shop.ShopKind.CAISSE_TPE, 3);
     public static final RegistryObject<Block> CAISSE_AUTO = BLOCKS.register("caisse_auto", () -> new fr.lapapeterie.economie.block.KioskBlock(BlockBehaviour.Properties.of()

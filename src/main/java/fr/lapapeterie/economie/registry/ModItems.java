@@ -29,6 +29,8 @@ public final class ModItems {
 
     public static final RegistryObject<Item> DISTRIBUTEUR = ITEMS.register("distributeur",
             () -> new BlockItem(ModBlocks.DISTRIBUTEUR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> BORNE_DAB = ITEMS.register("borne_dab",
+            () -> new BlockItem(ModBlocks.BORNE_DAB.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> CAISSE = ITEMS.register("caisse", () -> new BlockItem(ModBlocks.CAISSE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CAISSE_TPE = ITEMS.register("caisse_tpe", () -> new BlockItem(ModBlocks.CAISSE_TPE.get(), new Item.Properties()));

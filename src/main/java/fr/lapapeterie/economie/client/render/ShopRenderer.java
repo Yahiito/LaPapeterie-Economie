@@ -61,8 +61,9 @@ public class ShopRenderer implements BlockEntityRenderer<ShopBlockEntity> {
             case CAISSE_AUTO -> {
                 // Grand écran en haut de la borne, TPE sur le module de paiement
                 pose.pushPose();
-                pose.translate(0, 1.0625F, 0.2795F);
-                pose.scale(1.25F, 1.25F, 1.25F);
+                // écran du modèle : y 22,5..31 px, face avant z = 6 px ; l'afficheur (0,46 de haut) doit tenir dedans
+                pose.translate(0, 1.122F, 0.256F);
+                pose.scale(1.1F, 1.1F, 1.1F);
                 renderCaisse(shop, level, pose, buffers, light, false);
                 pose.popPose();
                 pose.pushPose();
