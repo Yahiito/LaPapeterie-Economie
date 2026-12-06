@@ -51,7 +51,7 @@
 - **Opposition** : commander une nouvelle carte au distributeur désactive immédiatement toutes les anciennes.
 
 ### Distributeur automatique de billets (DAB)
-Un bloc orientable avec un écran dédié :
+Un bloc orientable avec un écran dédié, aussi décliné en **distributeur de billets sur pied** (borne autonome) :
 - **Commande de carte** avec choix et confirmation du code secret (frais configurables).
 - **Saisie du code** (masqué) avant d'accéder au compte.
 - **Retrait** avec boutons rapides (10, 20, 50, 100, 200 €) ou montant libre. Comme un vrai DAB, il ne délivre que des **billets** (multiples de 5 €), réglable dans la config.
@@ -66,14 +66,13 @@ Un bloc orientable avec un écran dédié :
 - **Clé de gérant** : en mode liaison, clic sur une caisse puis sur une étagère, un frigo, un TPE, un monnayeur ou un portique pour le relier, sans limite de distance (une étagère peut être reliée à plusieurs caisses). En mode taille, clic sur une étagère pour l'allonger (jusqu'à 8 blocs), accroupi pour la raccourcir. Accroupi + clic dans le vide : changer de mode.
 - **Présentoirs** : étagères, gondoles et portants se raccordent quand ils sont côte à côte. Portant de 1,5 bloc (vêtements de profil sur des cintres), étal à paniers réservé à ce qui se mange (fruits en volume), frigo de 2 blocs dont on ouvre la porte d'un clic avant de prendre l'article visé.
 - **Encaissement** : le caissier scanne le client le plus proche ou ajoute des montants à la main. Sans caissier, le client clique lui-même sur la caisse (libre-service).
-- **Caisse avec TPE intégré** (1.4.1) : le client paie par carte directement sur la caisse, sans TPE à relier (accroupi = écran de caisse). L'écran affiche le prix, puis « Accepté » ou « Refusé ».
-- **Option « Boîte de nuit »** (1.4.1, avec CinemaTV) : dans les réglages de la caisse, active la carte du bar et la saisie des prix des verres et bouteilles ; le barman de CinemaTV sert à ces prix.
+- **Caisse avec TPE intégré** : le client paie par carte directement sur la caisse, sans TPE à relier (accroupi = écran de caisse). L'écran affiche le prix, puis « Accepté » ou « Refusé ».
+- **Option « Boîte de nuit »** (avec CinemaTV) : dans les réglages de la caisse, active la carte du bar et la saisie des prix des verres et bouteilles ; le barman de CinemaTV sert à ces prix.
 - **TPE** : paiement par carte avec le code. **Monnayeur** : paiement en espèces, la monnaie est rendue. Les deux se relient tout seuls à la caisse la plus proche (10 blocs) et affichent le montant en direct.
 - **Portique antivol** : on passe entre les deux poteaux. S'il reste un article étiqueté non payé, l'alarme sonne, les voyants clignotent en rouge et les employés sont prévenus.
 - **Étagères** : étagère en bois (2 niveaux), gondole de supermarché (3 niveaux), rayonnage mural (3 niveaux) et portant à vêtements (chaussures en bas, vêtements suspendus). Le gérant ou un employé remplit une case en cliquant avec les articles en main (jusqu'à 512). Le prix se règle avec l'étiqueteuse. Le rayon se remplit à l'écran selon le stock et se vide quand il en reste peu. Le prix est écrit sur la réglette, et une fiche (nom, prix, stock) s'affiche quand on vise la case. Le client prend 1 article par clic (8 accroupi), déjà étiqueté.
 - **Prix automatique** : la caisse retient le prix de chaque article. Un même article posé dans une autre case reçoit son prix tout seul.
 - **Frigo vitré** (2 blocs de haut) : 27 places et 4 clayettes visibles derrière la vitre. Les articles rangés sont étiquetés au prix connu ; le client ouvre le frigo et se sert.
-
 - **Réglages du gérant** : nom du magasin, employés, et compte qui encaisse (le sien ou celui d'une entreprise MineBusiness).
 
 ### Administration
@@ -196,6 +195,7 @@ La Papeterie est une suite de mods développée par **Bready**, en collaboration
 | [La Papeterie - NoCraft](https://github.com/Yahiito/LaPapeterie-NoCraft) | Yahiito | Désactivation des recettes de craft en jeu, par recette ou par mod. |
 | [La Papeterie - PersoManager](https://github.com/Bready214/LaPapeterie-PersoManager) | Bready | Création et personnalisation du personnage (taille, carrure, tête, couleur, nom RP). |
 | [La Papeterie - Qualité](https://github.com/Yahiito/LaPapeterie-Qualite) | Yahiito | Un seul écran pour choisir la qualité des textures de chaque mod, de 16x16 à 512x512. |
+| [La Papeterie - Temps](https://github.com/Yahiito/LaPapeterie-Temps) | Yahiito | Durée des journées réglable, soleil qui se couche plus tard l'été, calendrier du monde commun aux mods. |
 | [La Papeterie - Véhicules](https://github.com/Yahiito/LaPapeterie-Vehicules) | Yahiito | Addon Immersive Vehicles : stations-service, radars, avis de contravention, cartes grises. |
 | [La Papeterie - WorldGuard](https://github.com/Yahiito/LaPapeterie-WorldGuard) | Yahiito | Régions protégées avec flags, membres et règles pour chaque mod installé. |
 
