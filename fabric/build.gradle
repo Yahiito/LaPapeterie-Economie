@@ -1,0 +1,96 @@
+plugins {
+    id 'fabric-loom' version '1.7-SNAPSHOT'
+    id 'maven-publish'
+}
+
+// Même version et même identifiant que le build Forge.
+def forgeProps = new Properties()
+file('../gradle.properties').withInputStream { forgeProps.load(it) }
+def minecraft_version = forgeProps.minecraft_version
+def mod_id = forgeProps.mod_id
+version = forgeProps.mod_version
+group = forgeProps.mod_group_id
+
+base {
+    archivesName = "${mod_id}-fabric"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Mappings officiels, comme le build Forge : le code partagé compile tel quel.
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2" // javax.annotation.Nullable, comme sous Forge
+}
+
+// Code commun : les sources Forge (../src/main/java), sauf les classes propres au loader
+// réécrites dans fabric/src/main/java. Les rares appels Forge restants sont traduits ici.
+def loaderSpecific = [
+        'fr/lapapeterie/economie/LaPapeterieEconomie.java',
+        'fr/lapapeterie/economie/ServerEvents.java',
+        'fr/lapapeterie/economie/client/ClientEvents.java',
+        'fr/lapapeterie/economie/config/EconomyConfig.java',
+        'fr/lapapeterie/economie/network/ModNetwork.java',
+        'fr/lapapeterie/economie/registry/**',
+]
+
+def sharedJava = layout.buildDirectory.dir('shared/java')
+def prepareSharedSources = tasks.register('prepareSharedSources', Sync) {
+    from('../src/main/java') { exclude loaderSpecific }
+    into sharedJava
+    // Traduction sur le fichier entier (un filtre Gradle travaille ligne par ligne).
+    doLast {
+        fileTree(sharedJava).each { File f ->
+            def text = f.getText("UTF-8")
+            def out = text
+            .replaceAll(/(?m)^import net\.minecraftforge\..*;\R/, '')
+            .replace('net.minecraftforge.fml.ModList.get().isLoaded(', 'net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(')
+            .replace('ModList.get().isLoaded(', 'net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(')
+            .replace('ServerLifecycleHooks.getCurrentServer()', 'fr.lapapeterie.economie.LaPapeterieEconomie.server()')
+            .replace('net.minecraftforge.registries.ForgeRegistries.ITEMS', 'net.minecraft.core.registries.BuiltInRegistries.ITEM')
+            .replaceAll(/DistExecutor\.unsafeRunWhenOn\(Dist\.CLIENT, \(\) -> \(\) -> (.*)\);/, '$1;')
+            // Fabric : les inventaires vanilla et la plupart des inventaires moddés sont des Container.
+            .replace('be.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve()', 'java.util.Optional.<fr.lapapeterie.economie.fabric.NoItemHandler>empty()')
+            // Le traitement des paquets est branché dans ModNetwork (Fabric Networking API).
+            .replaceAll(/(?s)\R    public void handle\(Supplier<NetworkEvent\.Context> context\) \{.*?\R    \}\R/, '\n')
+            // Forge ajoute get() aux Holder.Reference ; Fabric : value().
+            .replaceAll(/(SoundEvents\.[A-Z_0-9]+)\.get\(\)/, '$1.value()')
+            // Méthode Forge (IForgeBlockEntity) : gardée, mais sans @Override.
+            .replaceAll(/@Override(\R\s+public net\.minecraft\.world\.phys\.AABB getRenderBoundingBox)/, '$1')
+            if (out != text) f.setText(out, "UTF-8")
+        }
+    }
+}
+
+sourceSets.main {
+    java.srcDir(prepareSharedSources)
+    resources.srcDir('../src/main/resources')
+}
+
+processResources {
+    exclude 'META-INF/mods.toml'
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+jar {
+    manifest.attributes('Specification-Title': mod_id, 'Implementation-Version': project.version)
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = "${mod_id}-fabric"
+            from components.java
+        }
+    }
+    repositories { mavenLocal() }
+}

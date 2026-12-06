@@ -80,9 +80,17 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 
 ## 📦 Installation
 
+### Forge
+
 1. Installer **Minecraft Forge 1.20.1** (47.x).
-2. Placer `lapapeterie_economie-1.0.0.jar` dans le dossier `mods/` **du serveur et des clients**.
-3. Lancer le jeu. Les objets se trouvent dans l'onglet créatif **« La Papeterie - Économie »**.
+2. Placer `lapapeterie_economie-<version>.jar` dans le dossier `mods/` **du serveur et des clients**.
+
+### Fabric
+
+1. Installer **Fabric Loader** (0.15 ou plus récent) pour Minecraft 1.20.1, avec **Fabric API**.
+2. Placer `lapapeterie_economie-fabric-<version>.jar` (et Fabric API) dans le dossier `mods/` **du serveur et des clients**.
+
+Un serveur Forge demande des clients Forge, un serveur Fabric des clients Fabric. Lancer ensuite le jeu. Les objets se trouvent dans l'onglet créatif **« La Papeterie - Économie »**.
 
 ## 🎮 Prise en main
 
@@ -120,7 +128,7 @@ Les opérateurs (niveau 2) peuvent **ajouter, retirer ou fixer** l'argent de n'i
 
 ### Configuration
 
-Fichier : `<monde>/serverconfig/lapapeterie_economie-server.toml`
+Fichier : `<monde>/serverconfig/lapapeterie_economie-server.toml` (Forge) ou `config/lapapeterie_economie.json` (Fabric, mêmes clés)
 
 | Option | Défaut | Description |
 |---|---|---|
@@ -169,10 +177,13 @@ dependencies { implementation fg.deobf("fr.lapapeterie:lapapeterie_economie:1.0.
 Prérequis : un JDK 17 ou plus récent (Gradle télécharge automatiquement un JDK 17 si besoin).
 
 ```bash
-./gradlew build                 # → build/libs/lapapeterie_economie-1.0.0.jar
+./gradlew build                 # → build/libs/lapapeterie_economie-<version>.jar (Forge)
 ./gradlew publishToMavenLocal   # nécessaire pour compiler « La Papeterie - Véhicules »
 ./gradlew runClient             # lancer un client de test
+./gradlew -p fabric build       # → fabric/build/libs/lapapeterie_economie-fabric-<version>.jar (Fabric)
 ```
+
+La version Fabric (`fabric/`) réutilise le code de `src/` : seuls l'enregistrement des objets, le réseau, la configuration et les événements sont propres à Fabric. L'API `EconomyAPI` est la même sur les deux loaders.
 
 ## 🧩 La suite La Papeterie
 

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "lapapeterie_economie",
+  "version": "${version}",
+  "name": "La Papeterie - Économie",
+  "description": "Euros (pièces et billets), comptes bancaires, cartes bancaires, distributeurs automatiques et gestion admin de l'argent.",
+  "authors": ["Yahiito"],
+  "contact": {
+    "sources": "https://github.com/Yahiito/LaPapeterie-Economie",
+    "issues": "https://github.com/Yahiito/LaPapeterie-Economie/issues"
+  },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.lapapeterie.economie.LaPapeterieEconomie"],
+    "client": ["fr.lapapeterie.economie.client.ClientEvents"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
