@@ -37,6 +37,9 @@ public class LaPapeterieEconomie implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+            if (s.getTickCount() % 100 == 0) fr.lapapeterie.economie.bank.Rsa.tick(s);
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> EconomyCommands.register(dispatcher));
         // Ouvre le compte au premier passage et met à jour le pseudo.
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) ->

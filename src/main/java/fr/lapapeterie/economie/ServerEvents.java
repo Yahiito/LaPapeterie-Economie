@@ -18,6 +18,13 @@ public final class ServerEvents {
     }
 
     @SubscribeEvent
+    public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && event.getServer().getTickCount() % 100 == 0) {
+            fr.lapapeterie.economie.bank.Rsa.tick(event.getServer());
+        }
+    }
+
+    @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             // Ouvre le compte au premier passage et met à jour le pseudo.

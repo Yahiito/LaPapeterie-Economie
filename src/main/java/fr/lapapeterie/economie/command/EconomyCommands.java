@@ -70,6 +70,10 @@ public final class EconomyCommands {
                         .then(Commands.argument("joueur", GameProfileArgument.gameProfile())
                                 .executes(EconomyCommands::view)))
                 .then(Commands.literal("classement").executes(EconomyCommands::top))
+                .then(Commands.literal("rsa")
+                        .executes(EconomyCommands::rsaInfo)
+                        .then(Commands.argument("montant", DoubleArgumentType.doubleArg(0))
+                                .executes(EconomyCommands::rsaSet)))
                 .then(Commands.literal("carte")
                         .then(Commands.argument("joueur", EntityArgument.player())
                                 .then(Commands.argument("code", StringArgumentType.word())
@@ -213,5 +217,20 @@ public final class EconomyCommands {
         ctx.getSource().sendSuccess(() -> Component.literal(MoneyFormat.format(cents) + " en liquide donnés à "
                 + fr.lapapeterie.economie.util.RpNames.of(player) + "."), true);
         return 1;
+    }
+
+    private static int rsaInfo(CommandContext<CommandSourceStack> ctx) {
+        long cents = BankData.get(ctx.getSource().getServer()).rsaCents;
+        ctx.getSource().sendSuccess(() -> Component.literal(cents > 0
+                ? "RSA : " + EconomyAPI.format(cents) + " versé le " + fr.lapapeterie.economie.bank.Rsa.PAY_DAY + " de chaque mois."
+                : "RSA désactivé (/eco rsa <montant>).").withStyle(ChatFormatting.GRAY), false);
+        return 1;
+    }
+
+    private static int rsaSet(CommandContext<CommandSourceStack> ctx) {
+        BankData data = BankData.get(ctx.getSource().getServer());
+        data.rsaCents = Math.round(DoubleArgumentType.getDouble(ctx, "montant") * 100);
+        data.setDirty();
+        return rsaInfo(ctx);
     }
 }

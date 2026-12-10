@@ -22,6 +22,9 @@ public class BankData extends SavedData {
     public static final int HISTORY_SIZE = 20;
 
     private final Map<UUID, Account> accounts = new HashMap<>();
+    /** RSA mensuel (centimes, 0 = désactivé) et dernier mois versé (année*100+mois). */
+    public long rsaCents;
+    public int rsaLastMonth = -1;
 
     public static BankData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(BankData::load, BankData::new, NAME);
@@ -82,11 +85,15 @@ public class BankData extends SavedData {
             list.add(accountTag);
         }
         tag.put("Comptes", list);
+        tag.putLong("RsaMontant", rsaCents);
+        tag.putInt("RsaDernierMois", rsaLastMonth);
         return tag;
     }
 
     public static BankData load(CompoundTag tag) {
         BankData data = new BankData();
+        data.rsaCents = tag.getLong("RsaMontant");
+        if (tag.contains("RsaDernierMois")) data.rsaLastMonth = tag.getInt("RsaDernierMois");
         ListTag list = tag.getList("Comptes", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag accountTag = list.getCompound(i);
